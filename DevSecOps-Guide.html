@@ -1001,12 +1001,32 @@
                 min-width: 400px;
             }
         }
+    
+        /* ── audit update: accessibility & usability ── */
+        :root { --text-faint: #7D89A6; }
+        a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+        .pre-block.code { white-space: pre; position: relative; }
+        .pre-block { position: relative; }
+        .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--panel-alt); color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; font: 500 11px var(--sans); padding: 3px 8px; cursor: pointer; }
+        .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+        .anchor { margin-left: 8px; font-size: .7em; color: var(--text-faint); text-decoration: none; opacity: 0; }
+        h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
+        .verified { font-size: 12px; color: var(--text-faint); margin: 6px 0 0; }
+        @media print {
+            body { background: #fff !important; color: #111 !important; }
+            .sidebar, .menu-btn, #progress, .copy-btn, .anchor { display: none !important; }
+            .shell { display: block !important; }
+            details > .detail-body { display: block !important; }
+            .callout, .pre-block, table { break-inside: avoid; }
+            * { color: #111 !important; background: transparent !important; border-color: #999 !important; }
+        }
     </style>
 </head>
 <body>
 
     <div id="progress"></div>
-    <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Chapters</button>
+    <button class="menu-btn" aria-label="Toggle chapter menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Chapters</button>
 
     <div class="shell">
 
@@ -1037,11 +1057,11 @@
             <div class="hero">
                 <p class="eyebrow">Internal Engineering Handbook</p>
                 <h1 class="title">The Developer's Guide<br />to DevSecOps</h1>
-                <p class="lede">A secure, automated pipeline for our on-premise Kubernetes data platform — zero cost in licensing, built on NIST, OWASP, and CIS.</p>
+                <p class="lede">A secure, automated pipeline for our on-premise Kubernetes data platform — no paid licenses, built on NIST, OWASP, and CIS.</p>
 
                 <div class="mission">
                     <span class="tag">GOAL</span>
-                    <p>We are building a secure, automated pipeline for our on-premise Kubernetes data platform. It has zero licensing fees and follows industry gold standards like NIST, OWASP, and CIS.</p>
+                    <p>We are building a secure, automated pipeline for our on-premise Kubernetes data platform. It has no paid licenses and follows industry gold standards like NIST, OWASP, and CIS. Where a tool is source-available rather than truly open source (HashiCorp Vault CE, for example), we say so and name the open alternative.</p>
                 </div>
 
                 <details class="platform-detail" style="margin-bottom: 20px;">
@@ -1051,8 +1071,11 @@
                         <div class="pre-block">
                             # Install pre-commit hooks<br />
                             pre-commit install<br /><br />
-                            # Run Gitleaks locally<br />
-                            gitleaks detect -v<br /><br />
+                            # Day 0: scan full git history for leaked secrets<br />
+                            gitleaks git -v<br /><br />
+                            # Which findings are still LIVE? (asks the provider)<br />
+                            trufflehog git file://. --results=verified<br />
+                            # Found a live one? Rotate it first. See Chapter 3, "Secrets"<br /><br />
                             # Run Bandit (Python)<br />
                             bandit -r .<br /><br />
                             # Run gosec (Go)<br />
@@ -1120,7 +1143,7 @@
                     <li><b>Make It Safe to Report Bugs</b> — <code>SECURITY.md</code> in every repo, <code>security.txt</code> on every live app, so researchers report privately.</li>
                 </ul>
 
-                <p class="sub">This isn't just good habit-forming — it's about to become the law. Starting in 2026–2027, the EU's Cyber Resilience Act (CRA) will require most of what's below for anyone shipping software into the EU. Building these habits now means we're ready, not scrambling, when that day comes.</p>
+                <p class="sub">This isn't just good habit-forming — it's already becoming law. Under the EU's Cyber Resilience Act (CRA, Regulation (EU) 2024/2847), mandatory reporting of actively exploited vulnerabilities and severe incidents has applied since <b>11 September 2026</b>, including for products already on the market; the first step is an early warning within 24 hours. Most remaining obligations apply from <b>11 December 2027</b>. It covers manufacturers of products with digital elements made available in the EU, so confirm with legal whether our products are in scope (this guide is not legal advice). Reference: <a href="https://digital-strategy.ec.europa.eu/en/policies/cra-reporting" style="color:var(--accent);">European Commission CRA reporting page</a> · <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R2847" style="color:var(--accent);">the regulation on EUR-Lex</a>.</p>
 
                 <h3>Security Champions</h3>
                 <ul>
@@ -1157,6 +1180,8 @@
                 <p class="sub">Once per year, run a simulated incident (leaked secret, CVE exploit) and:</p>
                 <ul>
                     <li>Validate SecObserve workflows</li>
+                    <li>Rehearse the leaked-secret order from Chapter 3: rotate, check logs, scope, then clean up</li>
+                    <li>If the CRA applies to us, practice sending the 24-hour early warning for an actively exploited vulnerability</li>
                     <li>Verify MFA, backup restore, and Falco alerting</li>
                     <li>Log lessons learned</li>
                 </ul>
@@ -1258,6 +1283,8 @@
 
                 <h3>Pipeline Controls</h3>
                 <p><b>SBOM Generation</b> — Every CI build must generate a CycloneDX or SPDX SBOM artifact, stored alongside the image. That same artifact is what makes app-level EOL checking free: the framework versions are already listed in it, so checking Django, Spring, or Express against endoflife.date needs no new scan — just a lookup against data you already produce.</p>
+                <p><b>Attest the SBOM, don't just attach it</b> — a plain attachment can be swapped or edited without anyone noticing. A Cosign <i>attestation</i> is signed and bound to one exact image digest (a sticky note on the box vs. a signed certificate naming that exact box), and Kyverno can verify it before the image runs. Check the current Cosign docs for the exact <code>cosign attest</code> flags.</p>
+                <p><b>GitOps Deploys</b> — an Argo CD or Flux controller pulls the declared state from Git and applies it, and alerts on or reverts out-of-band changes (<i>drift</i>). It does not replace infrastructure-as-code for hosts and cloud resources, and it is a poor fit for imperative steps like database migrations. Never commit plaintext Secrets to the GitOps repo; reference them or encrypt them (Chapter 3, "Secrets"). If license purity matters for Terraform, OpenTofu is the open-source fork.</p>
                 <p class="sub"><i>Optional, if you want more confidence in your SBOMs later:</i> a free tool called <b>sbomqs</b> can score how complete and well-formed a generated SBOM actually is — <code>sbomqs score sbom.json</code>. Not something to set up on day one — but worth a look if you ever suspect an SBOM is missing components rather than just showing "zero vulnerabilities found."</p>
                 <p><b>Branch-Protection Rules</b> — Codified via Terraform or similar:</p>
                 <ul>
@@ -1386,7 +1413,7 @@
                 <h3>Developer Environment Controls</h3>
                 <ul>
                     <li><b>IDE Config-as-Code</b> — share SonarLint/ESLint/Bandit/gosec rules as code in <code>.vscode/</code> or <code>.idea/</code>.</li>
-                    <li><b>Secret-Detection in CI is Mandatory</b> — CI fails on any Gitleaks hit; remediation requires rotating the secret, adding it to Vault, and updating the code.</li>
+                    <li><b>Secret-Detection in CI is Mandatory</b> — CI fails on any Gitleaks hit; remediation follows the order in the "Secrets" section below (rotate first, then check logs and scope, then clean up), and the new value goes in the secret store, never in code.</li>
                     <li><b>Python Baseline</b> — <code>bandit -r .</code> runs as a pre-commit hook and again in CI via <code>.pre-commit-config.yaml</code>, same unskippable pattern as Checkov and Gitleaks.</li>
                     <li><b>Go Baseline</b> — <code>gosec ./...</code> runs alongside <code>go vet</code> as a pre-commit hook and again in CI; findings block the merge the same way a Gitleaks hit does.</li>
                     <li><b>Shell Script Baseline</b> — <code>shellcheck</code> runs on every <code>.sh</code> file touched in a commit, catching injection-prone patterns in the CI glue and entrypoint scripts the platform relies on.</li>
@@ -1398,6 +1425,70 @@
                     <span class="tag">What This Looks Like Day to Day</span>
                     <p>Several of the IDE tools in this chapter (SonarLint, Bandit, gosec) can link a flagged issue straight to a short explainer on <i>why</i> that pattern is risky — right there in your editor, in plain language, no video required. If your IDE plugin supports this, turn it on. It's the fastest way to actually get better at this, not just get past the check.</p>
                 </div>
+
+                <h3 id="secrets">Secrets — Find, Fix, Deliver</h3>
+                <p class="sub">A secret is a credential whose only check is "do you have the bytes?" Whoever holds it <i>is</i> you, which is why it must never be copied casually, logged, or left valid forever. Every secrets tool answers three questions: where does the truth live, how does it reach the process, and who can read it (and can we prove it)?</p>
+
+                <div class="callout callout--rule">
+                    <span class="tag">Found a leaked secret? Do it in this order</span>
+                    <ol>
+                        <li><b>Rotate.</b> Assume it is live.</li>
+                        <li><b>Check logs.</b> Was it used, and from where?</li>
+                        <li><b>Scope.</b> What could that credential reach?</li>
+                        <li><b>Then clean up.</b> Rewriting git history is tidy-up, never the fix: forks, clones and CI caches keep their copies.</li>
+                    </ol>
+                </div>
+
+                <div class="callout callout--info" style="border-left-color:var(--amber);">
+                    <span class="tag" style="color:var(--amber);">Tool note: Gitleaks and TruffleHog</span>
+                    <p>Gitleaks matches known key patterns and random-looking strings, but cannot tell you whether a key works. TruffleHog (<code>--results=verified</code>) checks against the provider, which turns hundreds of findings into the few that are real incidents. "Unverified" does not mean safe: verification can fail from rate limits or unsupported providers. Two license and maintenance facts: the Gitleaks maintainer states it is feature-complete with security patches only, and development has moved to a successor, Betterleaks, so budget time for custom rules and re-evaluate at the next review. TruffleHog is AGPL-3.0; check your license policy if you modify or host it. Also turn on your SCM's native push protection.</p>
+                    <p class="verified">Verified Nov 2026 against the Gitleaks README. Betterleaks maturity: re-check upstream.</p>
+                </div>
+
+                <p><b>How a secret reaches your process — take the highest rung you can</b></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Rung</th><th>Method</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td>1 (best)</td><td>CSI Secrets Store driver</td><td>Mounts straight from the store; not stored in etcd unless the optional sync-to-Secret feature is on.</td></tr>
+                            <tr><td>2</td><td>Mounted file (in-memory tmpfs, restricted mode)</td><td><b>Default target.</b></td></tr>
+                            <tr><td>3</td><td>SDK fetch inside the app</td><td>Memory only, but adds a boot-time network dependency.</td></tr>
+                            <tr><td>4</td><td>Env var injected at runtime</td><td>Inherited by child processes and readable via <code>/proc</code>.</td></tr>
+                            <tr><td>5</td><td><code>.env</code> file on disk</td><td>Avoid.</td></tr>
+                            <tr><td>6 (worst)</td><td>Committed or baked into an image</td><td>Never.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="sub">Files beat env vars for mechanical reasons: they are not in <code>/proc/*/environ</code>, not inherited by child processes, not shown by <code>docker inspect</code>, and less likely to appear in crash dumps. A file does not stop an attacker already running code as your app or as root on the node; it removes the accidental leaks, which are the common ones. Your app then reads <code>/run/secrets/password</code>:</p>
+                <div class="pre-block code">securityContext:
+  runAsUser: 1000
+  fsGroup: 2000          # group-read on the mounted files
+volumes:
+  - name: secrets
+    secret:
+      secretName: orders-db
+      defaultMode: 0440  # 0400 often breaks non-root apps
+containers:
+  - name: app
+    volumeMounts:
+      - { name: secrets, mountPath: /run/secrets, readOnly: true }</div>
+
+                <details class="platform-detail" style="margin-top:16px;">
+                    <summary>Platform-team detail: hardening secrets end to end</summary>
+                    <div class="detail-body">
+                        <ul>
+                            <li><b>Etcd encryption at rest.</b> A Kubernetes Secret is base64, which is encoding, not encryption; it is plaintext in etcd unless encryption is enabled (provider envelope encryption on managed clusters, a KMS provider if self-managed). Chapter 7's etcd snapshots contain every Secret, so enable this before relying on them.</li>
+                            <li><b>RBAC is your encryption.</b> <code>get</code>, <code>list</code> and <code>watch</code> on secrets all return contents, and so does the ability to create a pod that mounts one. Audit those verbs per namespace.</li>
+                            <li><b>Rotate in two phases.</b> Create the new credential (both valid), deploy consumers and confirm in logs nothing uses the old one, then revoke the old. A single-cut rotation guarantees an outage. For Cosign keys: add the new key to the Kyverno policy first, then sign with it, then remove the old key.</li>
+                            <li><b>Build-time secrets.</b> <code>ARG</code> and <code>ENV</code> leak into image layers. Use a BuildKit secret mount (<code>RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci</code>), and spot-check images with <code>trufflehog docker --image &lt;img&gt;</code>.</li>
+                            <li><b>Infrastructure-as-code state.</b> Terraform state holds generated passwords in plaintext. Use encrypted remote state with tight access lists, and ephemeral or write-only features where your provider supports them.</li>
+                            <li><b>Pick the store on purpose.</b> Vault CE is BUSL 1.1 (source-available, not OSI open source) and some features are Enterprise-only; OpenBao is the MPL-2.0 fork with a Vault-compatible API, but has no vendor SLA. Either one needs an owner. When it is sealed, every service that restarts fails to start, and image signing keys that live there are unavailable too, so enable auto-unseal and rehearse the restore.</li>
+                            <li><b>Break-glass.</b> Design a logged, expiring emergency access route. Without one, engineers invent their own, usually a screenshot in Slack.</li>
+                            <li><b>Go further: remove the secret.</b> Short-lived credentials (per-request database users, workload identity from Chapter 5, OIDC federation for any CI job that talks to a cloud) change risk instead of just moving it. A honey token, a fake credential that should never be used, turns any use into an alarm.</li>
+                        </ul>
+                        <p class="verified">Source: Secrets Management field guide, re-verified 14 Nov 2026. Version-specific details (Vault/OpenBao features) change fast; check upstream before acting.</p>
+                    </div>
+                </details>
             </section>
 
             <hr class="div" />
@@ -1437,7 +1528,7 @@
                 <ul>
                     <li><b>Pinned Digests</b> — all image references use a digest, not a tag (<code>image: dhi.io/app@sha256:...</code>); CI fails on tags.</li>
                     <li><b>Base-Image Update Automation</b> — automated weekly PRs update base images, with a minimum release age of at least a few days before a new version is even proposed. A same-day auto-bump is how several 2025 supply-chain attacks (npm's Shai-Hulud among them) got pulled into production before anyone noticed the compromised release.</li>
-                    <li><b>Cosign Key Rotation</b> — keys rotate annually; old keys revoked in Kyverno policy.</li>
+                    <li><b>Cosign Key Rotation</b> — keys rotate annually, in two phases: the new key is added to the Kyverno policy before anything is signed with it, and the old key is removed only after nothing relies on it.</li>
                     <li><b>EOL Awareness</b> — a monthly job checks the base OS and language runtime against <a href="https://endoflife.date" target="_blank" rel="noopener">endoflife.date</a> and flags anything within 90 days of end-of-life. This is a different question from a CVE scan: an EOL version can show zero known vulnerabilities simply because no one is looking for new ones anymore, and the fix is usually a planned upgrade, not a patch. The same check applies one layer down to the host OS (Chapter 5) and one layer up to app frameworks (Chapter 2) — same question, asked at every layer that has its own release calendar.</li>
                 </ul>
             </section>
@@ -1494,7 +1585,7 @@
                             <ul style="margin:10px 0 0;font-size:14.5px;">
                                 <li><b>Short-lived by default</b> — SVIDs typically rotate hourly and re-issue automatically; nothing to renew or track manually, unlike a hand-managed TLS cert.</li>
                                 <li><b>One trust domain for the cluster</b> — every workload validates against the same root of trust; federating across multiple clusters is possible later but isn't needed to start.</li>
-                                <li><b>Vault integration</b> — Vault's native SPIFFE/JWT auth method lets a workload log in using its SVID instead of a Kubernetes service-account token, which is the cleaner bootstrapping path once both Vault (Chapter 9, Step 6) and SPIRE are live.</li>
+                                <li><b>Vault integration</b> — Vault's JWT-based authentication lets a workload log in using its SVID instead of a Kubernetes service-account token (confirm which SPIFFE-specific auth your Vault version supports before relying on it), which is the cleaner bootstrapping path once both Vault (Chapter 9, Step 6) and SPIRE are live.</li>
                             </ul>
                             <p style="font-size:14px;color:var(--text-muted);margin-top:10px;">SPIFFE and SPIRE are both <b>CNCF Graduated</b> — the same top tier as Kyverno, Falco, and Cilium — so unlike the pilot tools elsewhere in this chapter, this isn't a "prove itself first" addition.</p>
                         </div>
@@ -1533,6 +1624,10 @@
                     <div class="zone" style="grid-column:1 / -1;"><span class="zname">Compliance</span><p>OpenSCAP + STIG Viewer keeps the underlying host operating systems up to code and produces audit-ready reports auditors already recognize, on a cadence independent of any single app's release schedule. The same pass checks that host OS version itself against endoflife.date — a node can be fully patched and still be running a release that's about to lose support entirely.</p></div>
                 </div>
 
+                <div class="callout callout--info">
+                    <span class="tag">New to eBPF?</span>
+                    <p>eBPF is a Linux kernel feature that runs small, sandboxed programs inside the kernel to observe (and, with Tetragon, enforce on) the machine without changing your apps or restarting them. The kernel verifies each program is safe before it runs. Trade-offs: it is Linux-only and needs elevated privileges, which security review will want to see.</p>
+                </div>
                 <p class="sub" style="margin-top:14px;">Ten zones, but only two places where any of it actually gets read. Static findings (a scan result, a CVE, a config drift) and live telemetry (a syscall, a rejected deployment, a kernel-enforced kill) are very different shapes of data. So instead of forcing them into one tool, we split them across two purpose-built hubs.</p>
 
                 <h3>Management Hubs</h3>
@@ -1751,7 +1846,7 @@
 
                 <div class="callout callout--rule">
                     <span class="tag">One Exception to "No One Has to Look"</span>
-                    <p>If a newly disclosed CVE is flagged as <b>actively exploited in the wild</b> — not just theoretically possible, but actually being used in real attacks — it skips the normal queue entirely and goes straight to the Security Champion, regardless of severity rating or whether a rule already exists. This is the one case with a real clock attached: once CRA fully applies, actively-exploited vulnerabilities carry mandatory reporting deadlines, so treating this as routine backlog isn't an option.</p>
+                    <p>If a newly disclosed CVE is flagged as <b>actively exploited in the wild</b> — not just theoretically possible, but actually being used in real attacks — it skips the normal queue entirely and goes straight to the Security Champion, regardless of severity rating or whether a rule already exists. This is the one case with a real clock attached: since 11 September 2026 the CRA requires in-scope manufacturers to report actively exploited vulnerabilities, starting with an early warning within 24 hours of becoming aware, so treating this as routine backlog isn't an option.</p>
                 </div>
 
                 <p class="sub" style="margin-bottom:8px;"><i>How to read it:</i> follow the grey arrows left to right for the normal path — most CVEs never leave that line. The colored dashed lines are the exceptions, explained in the legend below the diagram.</p>
@@ -1902,6 +1997,10 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="callout callout--rule">
+                    <span class="tag">Backups hold secrets too</span>
+                    <p>An etcd snapshot contains every Kubernetes Secret. Turn on etcd encryption at rest (Chapter 3, "Secrets") before the snapshot job runs, restrict who can read the backup bucket, and include "can we still decrypt after restore?" in the quarterly drill.</p>
+                </div>
 
                 <div class="callout callout--info" style="border-left-color:var(--p11);">
                     <span class="tag" style="color:var(--p11);">Tool Note: Velero's CNCF Status</span>
@@ -2047,6 +2146,11 @@
                     <li><b>Agent-Generated Code Review Checklist</b> — secrets scanned, CVEs triaged, policy changes reviewed, humans check off before merge.</li>
                 </ul>
 
+                <div class="callout callout--rule">
+                    <span class="tag">Org-level rules for agents and MCP servers</span>
+                    <p>Keep one approved list of MCP servers, with no ad-hoc installs. Give each agent its own identity and a least-privilege token, route calls through a central gateway where practical, and log tool calls into OpenObserve. Start read-only (for example, summarizing failed builds), measure the time saved, and only then consider more. Fully autonomous remediation stays off the table in regulated environments.</p>
+                </div>
+
                 <h3>Securing Your Own AI Assistant <span class="sub-inline">— what to put in your Claude.md / Copilot / Cursor rules file</span></h3>
                 <p class="sub">Everything above covers AI agents acting inside our pipeline. But most of us also use an AI assistant directly in the IDE every day — Copilot, Cursor, Claude Code, and similar. That assistant reads a project instructions file (<code>CLAUDE.md</code>, a Copilot instructions file, Cursor rules, etc.), and a few lines in that file measurably reduce the vulnerabilities it suggests.</p>
 
@@ -2058,7 +2162,8 @@
                 <p class="sub">A starting instructions snippet worth adding to your project's AI assistant config:</p>
                 <ul>
                     <li>Validate all inputs; use parameterized queries, never string-built SQL.</li>
-                    <li>Never hard-code secrets, API keys, or passwords — use environment variables or Vault references.</li>
+                    <li>Never hard-code secrets, API keys, or passwords — read them from a mounted secret file or a secret-manager reference, not from environment variables or a <code>.env</code> in the working tree.</li>
+                    <li>Never read, print or send the contents of <code>.env</code>, key files or credential stores; AI tools can forward whatever they read to a model provider.</li>
                     <li>Handle errors gracefully; don't leak stack traces or internal details in user-facing messages.</li>
                     <li>Prefer well-known, actively-maintained libraries; never add a dependency you can't verify actually exists.</li>
                     <li>Pin container images by digest, not tag; use minimal/distroless base images (see Chapter 4).</li>
@@ -2133,6 +2238,7 @@
                             <div class="step-title">Foundations &amp; Code Security Gatekeeping <a href="#ch1" style="font-size:12px;font-weight:500;color:var(--accent);">→ Ch.1 &amp; Ch.3</a></div>
                             <p class="sub" style="margin:0 0 12px;font-size:14px;"><i>Goal:</i> make sure a bad commit can't quietly slip into the codebase. <span style="color:var(--text-faint);font-size:12px;">— Quick win, mostly configuration</span></p>
                             <ul class="step-list">
+                                <li><span class="step-check"></span><span><b>Day-0 Secret Scan</b> — run <code>gitleaks git</code> and <code>trufflehog --results=verified</code> across every repo's history today, and rotate whatever is live before anything else (Chapter 3, "Secrets").</span></li>
                                 <li><span class="step-check"></span><span><b>Org-Wide MFA</b> — across all SCM accounts.</span></li>
                                 <li><span class="step-check"></span><span><b>Branch Protection</b> — signed commits, two reviews, CODEOWNERS validation.</span></li>
                                 <li><span class="step-check"></span><span><b>Local Security Tooling</b> — SonarLint, Bearer CLI, Bandit, gosec, ShellCheck, Gitleaks; shared <code>.gitignore</code> baseline.</span></li>
@@ -2207,12 +2313,12 @@
                             <div class="step-title">Image Provenance &amp; Platform Hardening <a href="#ch4" style="font-size:12px;font-weight:500;color:var(--accent);">→ Ch.4</a></div>
                             <p class="sub" style="margin:0 0 12px;font-size:14px;"><i>Goal:</i> prove every image is exactly what we built, and keep it patched. <span style="color:var(--text-faint);font-size:12px;">— 2–3 weeks</span></p>
                             <ul class="step-list">
-                                <li><span class="step-check"></span><span><b>Secrets Lifecycle</b> — roll out HashiCorp Vault, remove plain-text configs.</span></li>
+                                <li><span class="step-check"></span><span><b>Secrets Lifecycle</b> — choose the store on purpose (Vault or OpenBao, see Chapter 3), write down what breaks when it is sealed, enable auto-unseal and etcd encryption at rest, deliver secrets as mounted files, and remove plain-text configs.</span></li>
                                 <li><span class="step-check"></span><span><b>Image Trust Framework</b> — Cosign signing + Kyverno key validation.</span></li>
                                 <li><span class="step-check"></span><span><b>Immutable Base Layers</b> — migrate to dhi.io or Distroless.</span></li>
                                 <li><span class="step-check"></span><span><b>Host Compliance Auditing</b> — OpenSCAP + STIG Viewer across node hosts, producing audit-ready reports auditors already recognize.</span></li>
                                 <li><span class="step-check"></span><span><b>EOL Tracking</b> — scheduled check of base OS and language runtime versions against endoflife.date, flagging anything nearing end-of-life.</span></li>
-                                <li><span class="step-check"></span><span><b>Workload Identity</b> — deploy SPIFFE/SPIRE so every pod gets a short-lived cryptographic identity automatically; switch Vault logins to the SPIFFE auth method instead of static tokens (see Chapter 5).</span></li>
+                                <li><span class="step-check"></span><span><b>Workload Identity</b> — deploy SPIFFE/SPIRE so every pod gets a short-lived cryptographic identity automatically; switch Vault logins to SVID-based authentication instead of static tokens (confirm support in your Vault version) (see Chapter 5).</span></li>
                             </ul>
                         </div>
                     </div>
@@ -2310,7 +2416,7 @@
 
     <footer>
         DEVSECOPS · INTERNAL ENGINEERING HANDBOOK · ON-PREM KUBERNETES DATA PLATFORM
-        <span style="display:block;font-size:11px;color:var(--text-faint);margin-top:4px;">Last reviewed: August 2026</span>
+        <span style="display:block;font-size:11px;color:var(--text-faint);margin-top:4px;">Last reviewed: November 2026 · CRA dates and secrets guidance verified against public sources</span>
     </footer>
 
     <script>
@@ -2365,6 +2471,27 @@
         if (window.innerWidth <= 940) {
             sidebar.classList.remove('open');
         }
+    
+        // Copy buttons on code blocks
+        document.querySelectorAll('.pre-block').forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-btn'; btn.type = 'button'; btn.textContent = 'Copy';
+            btn.setAttribute('aria-label', 'Copy code to clipboard');
+            btn.addEventListener('click', async () => {
+                const t = b.innerText.replace(/Copy$/, '').trim();
+                try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; } catch (e) { btn.textContent = 'Press Ctrl+C'; }
+                setTimeout(() => btn.textContent = 'Copy', 1500);
+            });
+            b.appendChild(btn);
+        });
+
+        // Deep-link anchors on headings
+        document.querySelectorAll('section.chapter h3').forEach(h => {
+            if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+            const a = document.createElement('a');
+            a.className = 'anchor'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label', 'Link to this section');
+            h.appendChild(a);
+        });
     </script>
 </body>
 </html>
