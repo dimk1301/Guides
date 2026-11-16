@@ -4,9 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Developer's Guide to DevSecOps</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+    <!-- Fonts: self-host Inter and JetBrains Mono (woff2) via @font-face; system fallbacks apply until then. -->
     <style>
         /* ── reset & base ── */
         * {
@@ -34,14 +32,14 @@
             --border-soft: #1B2434;
             --text: #EAEEF7;
             --text-muted: #95A1BC;
-            --text-faint: #5A6480;
+            --text-faint: #8A96B3;
             --p1: #334155;
-            --p2: #64748B;
+            --p2: #475569;
             --p3: #3B82F6;
             --p4: #F59E0B;
             --p5: #F97316;
             --p6: #84CC16;
-            --p7: #6366F1;
+            --p7: #4F46E5;
             --p8: #10B981;
             --p9: #EF4444;
             --p10: #8B5CF6;
@@ -786,6 +784,7 @@
             overflow-x: auto;
         }
         .diagram svg {
+            min-width: 640px;
             display: block;
             margin: 0 auto;
             max-width: 100%;
@@ -1021,22 +1020,58 @@
             .callout, .pre-block, table { break-inside: avoid; }
             * { color: #111 !important; background: transparent !important; border-color: #999 !important; }
         }
+            @media (prefers-color-scheme: light) { :root { --bg:#F7F8FB; --panel:#FFFFFF; --panel-alt:#EEF1F7; --border:#C9D1E2; --border-soft:#DDE3EF; --text:#141A29; --text-muted:#46526E; --text-faint:#5A6480; --accent:#2F5FD0; } }
+        .anchor { opacity: .5; }
+        .skip { position:absolute; left:-999px; } .skip:focus { left:8px; top:8px; z-index:200; background:var(--panel); padding:8px 12px; }
+        @media print { svg text { fill:#111 !important; } svg rect { fill:#fff !important; stroke:#999 !important; } }
+        /* SVG theming: map hardcoded diagram colors to theme variables (consistent in dark and light) */
+        svg [fill="#111826"] { fill: var(--panel); }
+        svg [fill="#161F30"] { fill: var(--panel-alt); }
+        svg [fill="#EAEEF7"] { fill: var(--text); }
+        svg [fill="#95A1BC"] { fill: var(--text-muted); }
+        svg [fill="#94A3B8"] { fill: var(--text-muted); }
+        svg [fill="#8B96AC"] { fill: var(--text-muted); }
+        svg [fill="#5A6480"] { fill: var(--text-muted); }
+        svg [stroke="#25314A"] { stroke: var(--border); }
+        svg [stroke="#1B2434"] { stroke: var(--border-soft); }
+        svg [stroke="#5A6480"] { stroke: var(--text-muted); }
+        svg marker path { fill: var(--text-muted); }
+        svg [fill="#fff"] { fill: #fff; }
+        .pre-block { color: var(--text); background: var(--panel-alt); font-size: 13.5px; line-height: 1.65; border-color: var(--border); }
+        p code, li code, td code, .callout code { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border-soft); border-radius: 5px; padding: 1px 6px; font-family: var(--mono); font-size: .92em; }
+        /* granular TOC */
+        .toc-filter { width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 8px 10px; background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); border-radius: 7px; font: 13px var(--sans); }
+        .toc-sub { display: none; margin: 0 0 6px 28px; border-left: 1px solid var(--border-soft); }
+        .toc-sub.open { display: block; }
+        nav.toc .toc-sub a { padding: 4px 10px; font-size: 12.5px; line-height: 1.4; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; }
+        nav.toc .toc-sub a.active { color: var(--accent); background: var(--panel-alt); border-left-color: var(--accent); }
+        nav.toc [hidden] { display: none; }
+        .toc-all { background: none; border: 0; color: var(--accent); font: 600 12px var(--sans); cursor: pointer; padding: 0 12px 8px; }
+        .toc-row { display: flex; align-items: stretch; }
+        .toc-row > a { flex: 1; min-width: 0; }
+        .toc-toggle { background: none; border: 0; color: var(--text-muted); cursor: pointer; width: 32px; font-size: 13px; border-radius: 6px; }
+        .toc-toggle:hover { color: var(--text); background: var(--panel-alt); }
+        .toc-toggle::before { content: "\25B8"; display: inline-block; transition: transform .15s; }
+        .toc-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
     </style>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to content</a>
 
     <div id="progress"></div>
-    <button class="menu-btn" aria-label="Toggle chapter menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Chapters</button>
+    <button class="menu-btn" aria-label="Toggle chapter menu" aria-expanded="false" aria-controls="sidebar" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Chapters</button>
 
     <div class="shell">
 
         <!-- ═══ SIDEBAR ═══ -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="brand">
                 <div class="brand-mark"></div>
                 <div class="brand-text"><b>DevSecOps</b>Developer Guide</div>
             </div>
-            <nav class="toc">
+            <input type="search" class="toc-filter" id="tocFilter" placeholder="Filter topics…" aria-label="Filter topics" />
+            <button type="button" class="toc-all" id="tocAll">Expand all</button>
+            <nav class="toc" aria-label="Chapters">
                 <a href="#ch1"><span class="n">01</span>Team Rules &amp; Culture</a>
                 <a href="#ch2"><span class="n">02</span>Shift Left Pipeline</a>
                 <a href="#ch3"><span class="n">03</span>Developer Tools</a>
@@ -1044,14 +1079,14 @@
                 <a href="#ch5"><span class="n">05</span>Toolkit &amp; Zones</a>
                 <a href="#ch6"><span class="n">06</span>Audit &amp; Evidence</a>
                 <a href="#ch7"><span class="n">07</span>Resilience</a>
-                <a href="#ch8"><span class="n">08</span>AI Assistants</a>
+                <a href="#ch8"><span class="n">08</span>AI Agents &amp; Isolation</a>
                 <a href="#ch9"><span class="n">09</span>Implementation Checklist</a>
                 <a href="#ch10"><span class="n">10</span>Acronyms</a>
             </nav>
         </aside>
 
         <!-- ═══ MAIN ═══ -->
-        <main>
+        <main id="main">
 
             <!-- ── HERO ── -->
             <div class="hero">
@@ -1059,12 +1094,11 @@
                 <h1 class="title">The Developer's Guide<br />to DevSecOps</h1>
                 <p class="lede">A secure, automated pipeline for our on-premise Kubernetes data platform — no paid licenses, built on NIST, OWASP, and CIS.</p>
 
-                <div class="mission">
-                    <span class="tag">GOAL</span>
-                    <p>We are building a secure, automated pipeline for our on-premise Kubernetes data platform. It has no paid licenses and follows industry gold standards like NIST, OWASP, and CIS. Where a tool is source-available rather than truly open source (HashiCorp Vault CE, for example), we say so and name the open alternative.</p>
-                </div>
-
-                <details class="platform-detail" style="margin-bottom: 20px;">
+                <div class="callout callout--rule"><span class="tag">How to read this guide</span>
+<p><b>MUST</b> = enforced by a gate. <b>SHOULD</b> = expected, reviewed in PRs. <b>MAY</b> = optional. Each control carries a status: <b>Live</b>, <b>Rolling out</b> or <b>Planned</b>; Chapter 6's scorecard is the source of truth. Where the text says "we do X" and the scorecard says "No", the scorecard wins.</p>
+<p><b>Roles:</b> <b>Security Lead</b> approves exceptions and owns policy. <b>Security Champion</b> (one per team, ~10% time, volunteers trained by the Security Lead) is first escalation. <b>Owner of this guide:</b> [name/team] · feedback: [channel] · review: quarterly.</p></div>
+<div class="callout callout--dev"><span class="tag">Your first day</span><ol><li>Enable MFA on your SCM account.</li><li>Clone, run <code>pre-commit install</code>, then the quickstart below.</li><li>Find your Security Champion.</li><li>Read Chapters 1, 2, 3 (Secrets) and 8. About 15 minutes.</li></ol></div>
+<details class="platform-detail" style="margin-bottom: 20px;">
                     <summary>⚡ Quickstart — copy-paste to get going</summary>
                     <div class="detail-body">
                         <p>Run these commands in your repository root to enable local security checks:</p>
@@ -1080,10 +1114,11 @@
                             bandit -r .<br /><br />
                             # Run gosec (Go)<br />
                             gosec ./...<br /><br />
-                            # Run ShellCheck<br />
-                            shellcheck script.sh<br /><br />
+                            # Run ShellCheck on shell scripts you changed<br />
+                            git diff --name-only | grep '\.sh$' | xargs -r shellcheck<br /><br />
                             # Run dep-scan (requires Docker)<br />
-                            docker run -v $(pwd):/src appthreat/dep-scan --deep -i /src
+                            # pin the image by digest (our own rule). Verify the current image name upstream first.<br />
+                            docker run -v $(pwd):/src ghcr.io/owasp-dep-scan/dep-scan@sha256:&lt;digest&gt; --deep -i /src
                         </div>
                         <p style="font-size: 13px; color: var(--text-faint);">For the full pipeline, see Chapter 2. For IDE setup, see Chapter 3.</p>
                     </div>
@@ -1093,7 +1128,7 @@
                 <div class="reading-guide">
                     <div class="rg-col">
                         <span class="rg-label"><span class="badge">👨‍💻 App Developer</span></span>
-                        <p>Start with <span class="ch-ref">Ch1</span> · <span class="ch-ref">Ch2</span> · <span class="ch-ref">Ch3</span> · <span class="ch-ref">Ch8</span> · then <span class="ch-ref">Ch9</span> for the checklist.</p>
+                        <p>Start with <span class="ch-ref">Ch1</span> · <span class="ch-ref">Ch2</span> · <span class="ch-ref">Ch3</span> · <span class="ch-ref">Ch4</span> (Pod baseline) · <span class="ch-ref">Ch8</span>. Ch9 is the platform roadmap, not your checklist.</p>
                         <p style="font-size:12px;color:var(--text-faint);margin-top:2px;">Culture → pipeline → your daily tools → AI guardrails → what to do next.</p>
                     </div>
                     <div class="rg-col">
@@ -1131,9 +1166,10 @@
             <!-- ════════════════════════════════════════════════════════ -->
             <section class="chapter" id="ch1">
                 <div class="chapter-head"><div class="chapter-num">01</div><h2>Team Rules &amp; Security Culture <span class="sub-inline">— NIST SSDF</span></h2></div>
-                <p>This pipeline is built around the <b>NIST Secure Software Development Framework (SSDF)</b>, which focuses on four key areas: preparing our team, protecting our code, producing secure software, and responding to vulnerabilities. SSDF implements the Protect and Detect functions of the broader <b>NIST Cybersecurity Framework (CSF)</b> — the organization-wide standard our security leadership reports against.</p>
+                <p>This pipeline is built around the <b>NIST Secure Software Development Framework (SSDF)</b>, which focuses on four key areas: preparing our team, protecting our code, producing secure software, and responding to vulnerabilities. SSDF maps onto several functions of the broader <b>NIST Cybersecurity Framework (CSF)</b> — the organization-wide standard our security leadership reports against.</p>
 
-                <h3>Ground Rules</h3>
+                <div class="callout callout--rule"><span class="tag">Humans and agents</span><p>Every rule in this guide (no secrets in code, unskippable gates, reviewed changes, vetted dependencies, least privilege) applies equally to people and to AI agents acting for them. Chapter 8 only adds what is different about agents.</p></div>
+<h3>Ground Rules</h3>
                 <ul>
                     <li><b>Security Training</b> — Every engineer completes annual secure coding training (OWASP Top 10) before getting CI/CD pipeline access.</li>
                     <li><b>Lock Every Account</b> — MFA is mandatory on every SCM (GitHub/GitLab) account. Stolen or reused passwords are still the #1 way real breaches start, and this one setting blocks most of them before any tool below ever fires.</li>
@@ -1163,8 +1199,7 @@
                     <p style="margin-top:10px;">This isn't a full threat model — it's a 30-second pause. No tool catches this; it only happens if the habit is part of the culture.</p>
                     <p style="margin-top:10px;font-size:14px;"><i>Don't forget operational threats, not just design ones</i> — e.g., lateral movement after a breach, config drift after deployment, weak separation between prod and non-prod. These only become real once something is actually running.</p>
                     <p style="margin-top:10px;font-size:14px;">This is an informal version of a named methodology called <b>STRIDE</b> — the same thinking Threat Dragon (Ch2) uses formally. If your team ever needs something more specialized — privacy-focused (LINDDUN), resilience-focused (DIE), or AI/ML-specific (PLOT4ai) — Threat Dragon supports those too. Most teams never need to reach for them, but the option's there.</p>
-                    <!-- PASTA one-liner -->
-                    <p style="margin-top:10px;font-size:14px;">For teams needing formal business-risk quantification (e.g., pre-audit for financial regulators), <b>PASTA</b> is a more comprehensive 7-stage alternative — but most teams never need to reach for it.</p>
+                    
                 </div>
 
                 <h3>Exception-Management Template</h3>
@@ -1181,7 +1216,7 @@
                 <ul>
                     <li>Validate SecObserve workflows</li>
                     <li>Rehearse the leaked-secret order from Chapter 3: rotate, check logs, scope, then clean up</li>
-                    <li>If the CRA applies to us, practice sending the 24-hour early warning for an actively exploited vulnerability</li>
+                    
                     <li>Verify MFA, backup restore, and Falco alerting</li>
                     <li>Log lessons learned</li>
                 </ul>
@@ -1220,68 +1255,20 @@
                     </table>
                 </div>
 
-                <div class="callout callout--info" style="border-left-color:#22D3EE;">
-                    <span class="tag" style="color:#22D3EE;">Why Opengrep, not "just add Semgrep"</span>
-                    <p>Semgrep's free Community Edition is LGPL-licensed, but since its late-2024 licensing change its taint analysis stops at a single function — following tainted data across function calls, fingerprinting, and tracked ignores all moved to the paid platform. <b>Opengrep</b> is the community fork (LGPL 2.1, maintained by a consortium of appsec vendors) that restored cross-function taint analysis for free. True cross-<i>file</i> (interfile) tracking is Opengrep's top roadmap item — verify its status before citing it as shipped; if we need interfile today, the free option is CodeQL. Either way it runs in the Build stage, not on your laptop: taint analysis is memory- and time-heavy, so it belongs in CI, not a pre-commit hook.</p>
-                </div>
-
-                <!-- DREAD callout -->
-                <div class="callout callout--info" style="border-left-color:var(--amber);">
-                    <span class="tag" style="color:var(--amber);">Prioritizing Threats: DREAD</span>
-                    <p>After Threat Dragon identifies a threat, we score it with <b>DREAD</b> to decide which ones become tickets this sprint:</p>
-                    <ul style="margin:8px 0 0 20px;font-size:15px;">
-                        <li><b>D</b>amage — How bad is the impact? (1–10)</li>
-                        <li><b>R</b>eproducibility — How reliably can it be exploited? (1–10)</li>
-                        <li><b>E</b>xploitability — How easy is the attack? (1–10)</li>
-                        <li><b>A</b>ffected Users — How many users hit? (1–10)</li>
-                        <li><b>D</b>iscoverability — How easy is it to find? (1–10)</li>
-                    </ul>
-                    <p style="margin-top:10px;">Average = priority score. A threat scoring 8+ becomes a pre-coding ticket; 5–7 is post-MVP; below 5 is accepted risk with a note.</p>
-                    <p style="margin-top:6px;font-size:14px;color:var(--text-muted);"><i>Note: We drop "Discoverability" for design-time threats (security through obscurity is not a control).</i></p>
-                </div>
-
-                <div class="diagram">
-                    <svg viewBox="0 0 940 220" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <marker id="arrowEnv" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#5A6480"/></marker>
-                            <linearGradient id="gradCommit" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#64748B" stop-opacity="0.22"/><stop offset="100%" stop-color="#64748B" stop-opacity="0.05"/>
-                            </linearGradient>
-                            <linearGradient id="gradTest" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0.05"/>
-                            </linearGradient>
-                            <linearGradient id="gradProd" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/><stop offset="100%" stop-color="#10B981" stop-opacity="0.05"/>
-                            </linearGradient>
-                        </defs>
-                        <rect x="40" y="60" width="230" height="90" rx="14" fill="url(#gradCommit)" stroke="#64748B" stroke-width="1.5"/>
-                        <text x="155" y="90" text-anchor="middle" fill="#EAEEF7" font-family="Inter" font-size="14" font-weight="700">Commit</text>
-                        <text x="155" y="110" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">Pre-commit hooks +</text>
-                        <text x="155" y="125" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">dep-scan on build</text>
-                        <line x1="270" y1="105" x2="313" y2="105" stroke="#5A6480" stroke-width="2" marker-end="url(#arrowEnv)"/>
-                        <rect x="315" y="45" width="270" height="120" rx="14" fill="url(#gradTest)" stroke="#3B82F6" stroke-width="1.5"/>
-                        <text x="450" y="75" text-anchor="middle" fill="#EAEEF7" font-family="Inter" font-size="14" font-weight="700">Dev Environment</text>
-                        <text x="450" y="95" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">Fast, shallow check —</text>
-                        <text x="450" y="111" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">OWASP ZAP against the branch</text>
-                        <text x="450" y="132" text-anchor="middle" fill="#F59E0B" font-family="Inter" font-size="10.5" font-weight="600">Break build on failure</text>
-                        <line x1="585" y1="105" x2="628" y2="105" stroke="#5A6480" stroke-width="2" marker-end="url(#arrowEnv)"/>
-                        <rect x="630" y="40" width="270" height="130" rx="14" fill="url(#gradProd)" stroke="#10B981" stroke-width="1.5"/>
-                        <text x="765" y="70" text-anchor="middle" fill="#EAEEF7" font-family="Inter" font-size="14" font-weight="700">Production</text>
-                        <text x="765" y="90" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">Last gate — deep, full-app scan,</text>
-                        <text x="765" y="106" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">not just the diff, right before</text>
-                        <text x="765" y="122" text-anchor="middle" fill="#95A1BC" font-family="Inter" font-size="11">real users see it</text>
-                        <text x="765" y="143" text-anchor="middle" fill="#F59E0B" font-family="Inter" font-size="10.5" font-weight="600">Break build on failure</text>
-                        <text x="470" y="200" text-anchor="middle" fill="#5A6480" font-family="Inter" font-size="11" font-style="italic">Two environments, two depths of check — same rule: nothing skips ahead on a failure.</text>
-                    </svg>
-                    <p class="diagram-caption">The same lifecycle from the table above, compressed to what most small teams actually run: one Dev environment, one Production environment.</p>
-                </div>
-
-                <div class="callout callout--dev">
+                <div class="callout callout--info" style="border-left-color:var(--amber);"><span class="tag" style="color:var(--amber);">Prioritizing threats</span><p>Score each threat <b>likelihood × impact</b> (Low/Med/High each). High×High becomes a pre-coding ticket, mixed goes to the backlog with an owner, Low×Low is accepted risk with a written note. Findings from scanners use CVSS instead (Chapter 6). We no longer use DREAD: its scores are subjective and Microsoft retired it.</p></div>
+<div class="callout callout--dev">
                     <span class="tag">The Bare Minimum: Dev and Production</span>
                     <p>Dev and Production are all you actually need to start. Run your early, fast check against Dev on every merge, and your deeper, more thorough check as the last gate before Production — same "stop on failure" rule either way. If you later add a Test or Staging environment, the same two checks just spread across more stops; nothing about the approach changes, there's just more room between them.</p>
                 </div>
 
-                <h3>Pipeline Controls</h3>
+                <h3>My build failed. Now what?</h3>
+<div class="table-wrap"><table><thead><tr><th>Gate</th><th>Do this</th><th>Then</th></tr></thead><tbody>
+<tr><td>Gitleaks</td><td>Rotate the secret first, then remove it (Chapter 3)</td><td>Never "allowlist" a live key</td></tr>
+<tr><td>dep-scan</td><td>Bump the dependency; if unaffected, ask your Champion for a VEX statement</td><td>No fix available: file an exception</td></tr>
+<tr><td>Checkov / Kyverno reject</td><td>Read the policy message; apply the Pod baseline in Chapter 4</td><td>Still blocked: ask the Champion, not a bypass</td></tr>
+<tr><td>Opengrep / ZAP</td><td>Fix the flagged source-to-sink path or alert</td><td>False positive: suppress with a written reason in SecObserve</td></tr>
+<tr><td>Need an exception</td><td>Use the exception template (description, mitigations, expiry, ticket)</td><td>Security Lead signs; it expires</td></tr></tbody></table></div>
+\1
                 <p><b>SBOM Generation</b> — Every CI build must generate a CycloneDX or SPDX SBOM artifact, stored alongside the image. That same artifact is what makes app-level EOL checking free: the framework versions are already listed in it, so checking Django, Spring, or Express against endoflife.date needs no new scan — just a lookup against data you already produce.</p>
                 <p><b>Attest the SBOM, don't just attach it</b> — a plain attachment can be swapped or edited without anyone noticing. A Cosign <i>attestation</i> is signed and bound to one exact image digest (a sticky note on the box vs. a signed certificate naming that exact box), and Kyverno can verify it before the image runs. Check the current Cosign docs for the exact <code>cosign attest</code> flags.</p>
                 <p><b>GitOps Deploys</b> — an Argo CD or Flux controller pulls the declared state from Git and applies it, and alerts on or reverts out-of-band changes (<i>drift</i>). It does not replace infrastructure-as-code for hosts and cloud resources, and it is a poor fit for imperative steps like database migrations. Never commit plaintext Secrets to the GitOps repo; reference them or encrypt them (Chapter 3, "Secrets"). If license purity matters for Terraform, OpenTofu is the open-source fork.</p>
@@ -1297,7 +1284,7 @@
                 <p><b>Pre-Commit Hooks</b> — Mandatory, enforced via:</p>
                 <ul>
                     <li>A shared <code>.pre-commit-config.yaml</code> in the repo</li>
-                    <li>CI validating that hooks ran (<code>pre-commit run --all-files</code>)</li>
+                    <li>CI re-running the same checks (<code>pre-commit run --all-files</code>) so a skipped local hook still cannot merge</li>
                 </ul>
             </section>
 
@@ -1519,12 +1506,24 @@ containers:
                 <h3>Proving Our Images Are Ours (Signing)</h3>
                 <p class="sub">We don't just trust images; we verify them.</p>
                 <ol>
-                    <li><b>Build</b> — Cosign digitally signs every image we make.</li>
+                    <li><b>Build</b> — Cosign signs every image we make. <i>(Status: rolling out, Chapter 9 phase 6.)</i></li>
                     <li><b>Deploy</b> — Kyverno checks the signature. No signature? The code doesn't deploy.</li>
-                    <li><b>Keys</b> — Signing keys live safely in HashiCorp Vault.</li>
+                    <li><b>Keys</b> — Signing keys are held in our secret store (Vault or OpenBao, see Chapter 3). <i>Status: planned, see Chapter 6 scorecard.</i></li>
                 </ol>
 
-                <h3>Additional Image Controls</h3>
+                <h3>Pod baseline every workload must pass</h3>
+<div class="pre-block code">securityContext:           # pod level
+  runAsNonRoot: true
+  seccompProfile: { type: RuntimeDefault }
+containers:
+  - name: app
+    image: dhi.io/app@sha256:...   # digest, never a tag
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: [ALL] }
+    resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { memory: 256Mi } }</div>
+\1
                 <ul>
                     <li><b>Pinned Digests</b> — all image references use a digest, not a tag (<code>image: dhi.io/app@sha256:...</code>); CI fails on tags.</li>
                     <li><b>Base-Image Update Automation</b> — automated weekly PRs update base images, with a minimum release age of at least a few days before a new version is even proposed. A same-day auto-bump is how several 2025 supply-chain attacks (npm's Shai-Hulud among them) got pulled into production before anyone noticed the compromised release.</li>
@@ -1611,7 +1610,7 @@ containers:
                                     </tbody>
                                 </table>
                             </div>
-                            <p style="font-size:14px;color:var(--text-muted);margin-top:6px;">KubeArmor is a CNCF Sandbox project that generates and enforces AppArmor, SELinux, or BPF-LSM policy from a Kubernetes CRD. See the pilot card at the end of this chapter for more detail.</p>
+                            <p style="font-size:14px;color:var(--text-muted);margin-top:6px;">KubeArmor is a CNCF Sandbox project that generates and enforces AppArmor, SELinux, or BPF-LSM policy from a Kubernetes CRD.</p>
                         </div>
                     </details>
 
@@ -1752,18 +1751,7 @@ containers:
                 </details>
 
                 <!-- Emerging Tools — KubeArmor pilot -->
-                <h3>Emerging Tools Worth Piloting <span class="sub-inline">— not yet load-bearing</span></h3>
-                <p class="sub">One more tool surfaced recently that's worth watching for the OS Kernel Containment Zone above. It's a real, actively-maintained project — not a required addition, and not a replacement for anything already in this chapter — but worth a pilot on a low-risk namespace before deciding whether it earns a permanent spot.</p>
-                <p class="sub" style="font-size:14px;"><i>Why "Pilot" and not just added outright:</i> this is the Chapter 1 dependency-vetting habit applied to infrastructure tooling — checked against its CNCF maturity stage, acceptance date, and CLOMonitor health score before it gets anywhere near an unskippable gate. The badge below reflects what that check found, not a one-off judgment call.</p>
-
-                <div class="pilot-card">
-                    <div class="pname">KubeArmor <span class="badge badge--pilot">Pilot</span></div>
-                    <div class="pmeta">CNCF Sandbox project (accepted Nov 2021, still Sandbox) · maintained primarily by AccuKnox · github.com/kubearmor/KubeArmor</div>
-                    <p><span class="plabel">What it does:</span> generates and enforces <b>AppArmor</b>, <b>SELinux</b>, or <b>BPF-LSM</b> policy (see the OS Kernel Containment Zone above) from a Kubernetes CRD instead of a hand-authored native profile, restricting which paths, capabilities, and network interfaces a container may touch on its node.</p>
-                    <p><span class="plabel">How it differs from what we already run:</span> Falco evaluates syscalls in userspace and alerts; Tetragon enforces inline at the syscall/process level via eBPF. KubeArmor's scope is narrower — the container-to-host boundary specifically — and overlaps more with Tetragon's enforcement role than with Falco's alerting role. Running all three from day one is more tool sprawl than most teams need.</p>
-                    <p><span class="plabel">When to reach for it:</span> if you want AppArmor/SELinux enforcement authored as Kubernetes policy rather than hand-written per node, or your kernels support AppArmor/SELinux more cleanly than BPF-LSM. If Tetragon's TracingPolicies already cover your enforcement needs, there's no urgency to add it.</p>
-                </div>
-            </section>
+                </section>
 
             <hr class="div" />
 
@@ -1785,7 +1773,7 @@ containers:
                         <thead><tr><th>Tool</th><th>What it Protects</th><th>The Proof it Creates</th><th>Where It Lives</th></tr></thead>
                         <tbody>
                             <tr><td>ASVS &amp; Threat Dragon</td><td>Planning &amp; Design</td><td>Checklists and threat models tracked as tickets before coding begins.</td><td>Project Board</td></tr>
-                            <tr><td style="white-space:normal;min-width:150px;line-height:1.5;">SonarLint · Bearer · ESLint · FindSecBugs · Bandit · gosec · ShellCheck</td><td>Local Code Safety</td><td>Local scan histories proving bugs were fixed before commit.</td><td>SCM / PR Logs</td></tr>
+                            <tr><td>Local scanners (SonarLint, Bearer, Bandit, gosec, ShellCheck…)</td><td>Local Code Safety</td><td>Local scans leave no record; the auditable proof is the CI run of the same checks.</td><td>CI run logs</td></tr>
                             <tr><td>Kube-bench / Checkov</td><td>Config &amp; Compliance</td><td>Audit-ready reports on our app configs and Kubernetes settings.</td><td>SecObserve</td></tr>
                             <tr><td>OpenSCAP + STIG Viewer</td><td>Host Compliance</td><td>Audit-ready reports auditors already recognize.</td><td>SecObserve</td></tr>
                             <tr><td>Gitleaks</td><td>Secrets</td><td>Pipeline logs proving exposed keys were caught and rotated.</td><td>SecObserve</td></tr>
@@ -1817,7 +1805,8 @@ containers:
                     <table>
                         <thead><tr><th>Range</th><th>Severity</th><th>What We Do</th></tr></thead>
                         <tbody>
-                            <tr><td>0.0</td><td>None</td><td>Log only</td></tr>
+                            <tr><td>Any</td><td colspan="2"><b>Known-exploited (CISA KEV) or high EPSS: treat as one level higher. Define hours/days per row with your Security Lead; "not affected" needs a VEX statement.</b></td></tr>
+<tr><td>0.0</td><td>None</td><td>Log only</td></tr>
                             <tr><td>0.1–3.9</td><td>Low</td><td>Track, fix in next maintenance window</td></tr>
                             <tr><td>4.0–6.9</td><td>Medium</td><td>Fix within current sprint</td></tr>
                             <tr><td>7.0–8.9</td><td>High</td><td>Fix before production deployment</td></tr>
@@ -1829,7 +1818,7 @@ containers:
                 <p><b>Base Score</b> = intrinsic severity of the bug (exploitability, impact).<br />
                 <b>Environmental Score</b> = adjusted for our context (is the affected system internet-facing? does a compensating control exist?).</p>
 
-                <p>SecObserve consumes CVSS scores from dep-scan and ZAP automatically. When the Security Champion overrides a severity, the justification is logged as a VEX statement (see Evidence Matrix above).</p>
+                <p>SecObserve consumes CVSS from dep-scan; ZAP reports High/Medium/Low risk levels instead, which SecObserve maps to the same table. When the Security Champion overrides a severity, the justification is logged as a VEX statement (see Evidence Matrix above).</p>
                 <!-- ── end CVSS section ── -->
 
                 <!-- === CVE LIFECYCLE === -->
@@ -1846,7 +1835,7 @@ containers:
 
                 <div class="callout callout--rule">
                     <span class="tag">One Exception to "No One Has to Look"</span>
-                    <p>If a newly disclosed CVE is flagged as <b>actively exploited in the wild</b> — not just theoretically possible, but actually being used in real attacks — it skips the normal queue entirely and goes straight to the Security Champion, regardless of severity rating or whether a rule already exists. This is the one case with a real clock attached: since 11 September 2026 the CRA requires in-scope manufacturers to report actively exploited vulnerabilities, starting with an early warning within 24 hours of becoming aware, so treating this as routine backlog isn't an option.</p>
+                    <p>If a newly disclosed CVE is flagged as <b>actively exploited in the wild</b> — not just theoretically possible, but actually being used in real attacks — it skips the normal queue entirely and goes straight to the Security Champion, regardless of severity rating or whether a rule already exists. If the Cyber Resilience Act applies to us (see Chapter 1), a 24-hour early-warning clock starts here.</p>
                 </div>
 
                 <p class="sub" style="margin-bottom:8px;"><i>How to read it:</i> follow the grey arrows left to right for the normal path — most CVEs never leave that line. The colored dashed lines are the exceptions, explained in the legend below the diagram.</p>
@@ -1920,6 +1909,14 @@ containers:
                 <p><b>Read-Only Auditor Role</b> — external auditors get dedicated read-only access to SecObserve dashboards and OpenObserve SQL consoles, zero modify/delete permissions.</p>
 
                 <!-- Audit Readiness Scorecard -->
+                <h3>GRC Platform: Where Controls, Risks and Exceptions Live</h3>
+<div class="callout callout--info" style="border-left-color:var(--accent);"><span class="tag">Recommendation</span><p><b>Yes, add one, but as the system of record for governance, not another scanner.</b> SecObserve keeps <i>findings</i>. A GRC platform keeps <i>which control a piece of evidence proves, who owns it, when it was last reviewed, and which risks or exceptions were accepted, with expiry</i>. Status: <b>Planned</b>. Adopt it after SecObserve is live; it does not block the rollout in Chapter 9.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Need</th><th>Lives in</th></tr></thead><tbody>
+<tr><td>Vulnerability and scan findings</td><td>SecObserve</td></tr>
+<tr><td>Control library mapped to frameworks (SSDF, ISO 27001, NIS2…)</td><td>GRC platform</td></tr>
+<tr><td>Risk register and accepted exceptions (owner, expiry)</td><td>GRC platform</td></tr>
+<tr><td>Policies, attestations, audit runs, links to evidence</td><td>GRC platform</td></tr></tbody></table></div>
+<p><b>Best open-source option: CISO Assistant Community</b> (intuitem). Self-hosted via Docker, AGPLv3, broad built-in framework library, and an API for automation. Caveats: it is <i>open core</i> (some enterprise features are commercial), it needs a multi-service deployment you maintain, and the Community edition does not collect evidence automatically, so evidence is linked manually or by a script from SecObserve exports. <b>Alternatives:</b> Eramba Community (free, evidence mostly manual); Probo, Comp AI and OpenGRC are newer, SOC 2-oriented and open core, worth a look only if SOC 2 is your sole audit target. Verify current license terms before committing.</p>
                 <h3>Audit Readiness Scorecard <span class="sub-inline">— what we can prove today</span></h3>
                 <p class="sub">For each key control, we ask one question: <i>can we prove this to an auditor right now?</i> The answer determines what we're closing next — and ties every action back to the chapter's promise of <b>Proving It</b>.</p>
 
@@ -2002,10 +1999,7 @@ containers:
                     <p>An etcd snapshot contains every Kubernetes Secret. Turn on etcd encryption at rest (Chapter 3, "Secrets") before the snapshot job runs, restrict who can read the backup bucket, and include "can we still decrypt after restore?" in the quarterly drill.</p>
                 </div>
 
-                <div class="callout callout--info" style="border-left-color:var(--p11);">
-                    <span class="tag" style="color:var(--p11);">Tool Note: Velero's CNCF Status</span>
-                    <p>Velero entered CNCF Sandbox in March 2026 — the same maturity stage as KubeArmor's pilot in Chapter 5. The label is identical, but the risk underneath isn't: Velero is Apache-2.0, forkable, and already maintained across multiple organizations (Broadcom, Red Hat, Microsoft), unlike a genuinely single-vendor Sandbox project. The CNCF move itself is what's closing the remaining gap — it exists specifically to shift governance away from any one company's roadmap. No change to how we use Velero here; worth knowing so "Sandbox" isn't read as a red flag in this chapter when it wasn't treated as load-bearing evidence risk in Chapter 6's evidence matrix either.</p>
-                </div>
+                
 
                 <div class="callout callout--info">
                     <span class="tag">The One Rule</span>
@@ -2025,11 +2019,26 @@ containers:
             <!-- CHAPTER 8                                              -->
             <!-- ════════════════════════════════════════════════════════ -->
             <section class="chapter" id="ch8">
-                <div class="chapter-head"><div class="chapter-num">08</div><h2>AI Assistants <span class="sub-inline">— helping, not taking over</span></h2></div>
+                <div class="chapter-head"><div class="chapter-num">08</div><h2>AI Agents &amp; Isolation <span class="sub-inline">— same rules, smaller blast radius</span></h2></div>
                 <p class="sub"><i>In plain terms:</i> the AI can suggest a fix, draft a policy, or group related alerts together — but it never gets to click the final "approve," "merge," or "deploy" button. That's always a person.</p>
                 <p>We use AI agents to move faster, but <b>humans are always in control of the big decisions</b>. This section is the floor, not the ceiling — anchored to the <b>OWASP Top 10 for Agentic Applications (ASI Top 10)</b> and two guiding ideas: <b>Least-Agency</b> (only the autonomy a task actually needs) and <b>Strong Observability</b> (always know what it did, why, under which identity).</p>
 
-                <h3>The Agent Responsibility Model</h3>
+                <h3>Mental Model and the Three Dials</h3>
+<div class="callout callout--rule"><span class="tag">The one sentence to remember</span><p>An agent is a <b>semi-trusted program that executes instructions it read from untrusted places</b> (files, issues, web pages), <b>using your credentials</b>, on your machine. Prompt injection is the risk unique to agents: their input channel and their action channel are the same. Treat file contents, web pages and tool output as <b>data, never as instructions</b>. Honest mistakes (wrong <code>rm</code>, wrong branch) and malicious dependencies matter just as much. The rules below apply to any automated actor, and to humans using agents.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Dial</th><th>Question</th><th>Our standard</th></tr></thead><tbody>
+<tr><td>Filesystem</td><td>What can it read and write?</td><td><b>MUST</b> limit writes to the workspace. <b>MUST NOT</b> expose <code>docker.sock</code>, host paths, or credential folders (<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.kube</code>). <b>SHOULD</b> make everything else read-only.</td></tr>
+<tr><td>Network</td><td>What can it reach?</td><td><b>MUST</b> default-deny egress with a narrow allowlist wherever agents run in the cluster or CI, and always block cloud metadata and internal ranges. <b>SHOULD</b> use no network when the task doesn't need it. Note: a broad allowlisted domain can still be an exfiltration path.</td></tr>
+<tr><td>Secrets</td><td>What credentials does it hold?</td><td><b>MUST</b> keep production credentials out of reach. Use scoped, short-lived tokens (Chapter 3 ladder); <b>SHOULD</b> inject them at a proxy so the agent never holds them.</td></tr></tbody></table></div>
+<p>Most sandbox failures come from setting one dial and assuming all three are set.</p>
+<div class="callout callout--info" style="border-left-color:var(--accent);"><span class="tag">Capability vs. decisions</span><p><b>Isolation limits what an agent <i>can</i> do. Gates and the agent harness control what it <i>decides</i>.</b> A sandboxed agent can still push to <code>main</code> or delete its writable workspace. So: <b>MUST</b> use an allowlist of commands and tools; <b>MUST</b> require human confirmation for irreversible actions (push, deploy, delete, send, pay); <b>MUST</b> keep a small always-on deny list that survives every permissive mode; <b>MUST NOT</b> use "skip all permissions" modes outside a disposable, isolated environment; <b>SHOULD</b> cap steps, retries and spend; <b>MUST</b> log every command, write and network destination.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Minimum wall (SHOULD)</th></tr></thead><tbody>
+<tr><td>Interactive, you are watching</td><td>The tool's built-in OS sandbox, or a hardened non-root container</td></tr>
+<tr><td>Unattended runs</td><td>Hardened pod/container (Chapter 4 baseline), no network beyond the allowlist</td></tr>
+<tr><td>Reads untrusted content (issues, web, user files)</td><td>A stronger boundary than a plain container, such as a sandboxed runtime or separate VM. Assume it will be hijacked eventually. <i>Status: planned; ask the Security Lead.</i></td></tr>
+<tr><td>GUI / computer-use agents</td><td>Disposable VM with snapshot rollback</td></tr>
+<tr><td>Production credentials in reach</td><td><b>Stop.</b> Fix the dials first; isolation cannot compensate for leaked secrets</td></tr></tbody></table></div>
+<p><i>These tiers are judgment-based guidance, not a standard. When unsure, go one tier up and turn the network dial down: the network is where escapes become exfiltration.</i></p>
+<h3>The Agent Responsibility Model</h3>
                 <div class="table-wrap">
                     <table>
                         <thead><tr><th>Stage</th><th>Agent Role</th><th>Human Role</th><th>Guardrail</th></tr></thead>
@@ -2047,86 +2056,6 @@ containers:
                 <p class="sub" style="font-size:14px;"><i>On the Plan row:</i> if your threat-modeling tool stores models as YAML or JSON rather than only through a GUI, an AI assistant can actually read and update it directly — worth a factor when picking a tool, not just a nice-to-have.</p>
 
                 <p class="sub">Agents are never allowed to initiate design changes, alter deployment pipelines, perform incident RCA, or trigger production deploys or rollbacks.</p>
-
-                <h3>The Autonomous Loop <span class="sub-inline">— low-blast-radius work</span></h3>
-
-                <div class="diagram">
-                    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <marker id="arrow8" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#5A6480"/></marker>
-                            <marker id="arrow8b" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#8B96AC"/></marker>
-                            <linearGradient id="gradFind" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#EF4444" stop-opacity="0.24"/><stop offset="100%" stop-color="#EF4444" stop-opacity="0.05"/>
-                            </linearGradient>
-                            <linearGradient id="gradFix" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.24"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.05"/>
-                            </linearGradient>
-                            <linearGradient id="gradVerify" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.24"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0.05"/>
-                            </linearGradient>
-                            <linearGradient id="gradApprove" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#10B981" stop-opacity="0.24"/><stop offset="100%" stop-color="#10B981" stop-opacity="0.05"/>
-                            </linearGradient>
-                        </defs>
-                        <rect x="30" y="54" width="170" height="78" rx="14" fill="url(#gradFind)" stroke="#EF4444" stroke-width="1.5"/>
-                        <circle cx="30" cy="54" r="15" fill="#EF4444" stroke="#111826" stroke-width="3"/>
-                        <text x="30" y="59" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="700">1</text>
-                        <g transform="translate(58,93)" stroke="#EF4444" stroke-width="1.8" fill="none" stroke-linecap="round">
-                            <circle cx="0" cy="0" r="6"/>
-                            <line x1="4.3" y1="4.3" x2="9" y2="9"/>
-                        </g>
-                        <text x="80" y="88" fill="#EAEEF7" font-family="Inter" font-size="13" font-weight="700">FIND</text>
-                        <text x="80" y="106" fill="#95A1BC" font-family="Inter" font-size="11">Scanner flags issue</text>
-                        <line x1="200" y1="93" x2="243" y2="93" stroke="#5A6480" stroke-width="2" marker-end="url(#arrow8)"/>
-                        <rect x="245" y="54" width="170" height="78" rx="14" fill="url(#gradFix)" stroke="#8B5CF6" stroke-width="1.5"/>
-                        <circle cx="245" cy="54" r="15" fill="#8B5CF6" stroke="#111826" stroke-width="3"/>
-                        <text x="245" y="59" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="700">2</text>
-                        <g transform="translate(273,93)" stroke="#8B5CF6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="0" cy="0" r="5.5"/>
-                            <circle cx="0" cy="0" r="1.6" fill="#8B5CF6" stroke="none"/>
-                            <line x1="0" y1="-8.5" x2="0" y2="-5.8"/>
-                            <line x1="7.4" y1="-4.3" x2="5" y2="-2.9"/>
-                            <line x1="7.4" y1="4.3" x2="5" y2="2.9"/>
-                            <line x1="0" y1="8.5" x2="0" y2="5.8"/>
-                            <line x1="-7.4" y1="4.3" x2="-5" y2="2.9"/>
-                            <line x1="-7.4" y1="-4.3" x2="-5" y2="-2.9"/>
-                        </g>
-                        <text x="295" y="88" fill="#EAEEF7" font-family="Inter" font-size="13" font-weight="700">FIX</text>
-                        <text x="295" y="106" fill="#95A1BC" font-family="Inter" font-size="11">Agent applies change</text>
-                        <line x1="415" y1="93" x2="458" y2="93" stroke="#5A6480" stroke-width="2" marker-end="url(#arrow8)"/>
-                        <rect x="460" y="54" width="170" height="78" rx="14" fill="url(#gradVerify)" stroke="#3B82F6" stroke-width="1.5"/>
-                        <circle cx="460" cy="54" r="15" fill="#3B82F6" stroke="#111826" stroke-width="3"/>
-                        <text x="460" y="59" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="700">3</text>
-                        <g transform="translate(488,93)" stroke="#3B82F6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M0,-9 L6,-6 L6,1 C6,5.5 3,8.5 0,9.5 C-3,8.5 -6,5.5 -6,1 L-6,-6 Z"/>
-                            <path d="M-3,0.5 L-0.8,3 L3.3,-3" stroke-width="1.6"/>
-                        </g>
-                        <text x="510" y="88" fill="#EAEEF7" font-family="Inter" font-size="13" font-weight="700">VERIFY</text>
-                        <text x="510" y="106" fill="#95A1BC" font-family="Inter" font-size="11">Tests &amp; policies</text>
-                        <line x1="630" y1="93" x2="673" y2="93" stroke="#5A6480" stroke-width="2" marker-end="url(#arrow8)"/>
-                        <rect x="675" y="54" width="170" height="78" rx="14" fill="url(#gradApprove)" stroke="#10B981" stroke-width="1.5"/>
-                        <circle cx="675" cy="54" r="15" fill="#10B981" stroke="#111826" stroke-width="3"/>
-                        <text x="675" y="59" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="700">4</text>
-                        <g transform="translate(703,93)" stroke="#10B981" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="0" cy="-4" r="3.2"/>
-                            <path d="M-6,8 C-6,2.5 6,2.5 6,8"/>
-                        </g>
-                        <text x="725" y="88" fill="#EAEEF7" font-family="Inter" font-size="13" font-weight="700">APPROVE</text>
-                        <text x="725" y="106" fill="#95A1BC" font-family="Inter" font-size="11">Reviews &amp; merges</text>
-                        <path d="M 760 132 C 760 216, 115 216, 115 132" fill="none" stroke="#8B96AC" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow8b)"/>
-                        <circle cx="437" cy="221" r="13" fill="#161F30" stroke="#8B96AC" stroke-width="1.3"/>
-                        <text x="437" y="226" text-anchor="middle" fill="#8B96AC" font-family="Inter" font-size="14">&#8635;</text>
-                    </svg>
-                    <p class="diagram-caption">Constrained loop for dependency bumps and static-analysis refactors — repeats for the next low-risk change, but step 4 (human approval) is never skipped.</p>
-                </div>
-
-                <p class="sub">Limited to dependency bumps and static-analysis-driven refactors. Policy synthesis can use this loop too, but because a wrong policy can fail silently, it never skips the two-reviewer rule.</p>
-
-                <div class="callout callout--info">
-                    <span class="tag">Why This Loop Works: RCI</span>
-                    <p>This loop is a real, named technique called <b>RCI (Recursive Criticism and Improvement)</b> — originally built for AI agents, later adapted for secure code generation too. The mechanic is simple: ask the AI to critique its own output, then improve it based on what it found. Research on this found it can cut security weaknesses by up to 77% compared to trusting the first answer<a class="footnote-ref" href="#fn1" id="fnref1">[1]</a> — for zero cost beyond two follow-up questions.</p>
-                    <p style="margin-top:10px;">Applied to an agent, it works one step earlier than it does for code: before the agent applies a fix, ask it to critique its own <i>plan</i> first — "here's what you're about to do, find problems with it" — then let it revise the plan before touching anything. Catching a bad approach before it acts is cheaper than catching a bad result after.</p>
-                </div>
 
                 <h3>Where Agents Plug Into the Pipeline</h3>
                 <div class="table-wrap">
@@ -2151,7 +2080,15 @@ containers:
                     <p>Keep one approved list of MCP servers, with no ad-hoc installs. Give each agent its own identity and a least-privilege token, route calls through a central gateway where practical, and log tool calls into OpenObserve. Start read-only (for example, summarizing failed builds), measure the time saved, and only then consider more. Fully autonomous remediation stays off the table in regulated environments.</p>
                 </div>
 
-                <h3>Securing Your Own AI Assistant <span class="sub-inline">— what to put in your Claude.md / Copilot / Cursor rules file</span></h3>
+                <h3>Detecting Mishaps</h3>
+<div class="table-wrap"><table><thead><tr><th>When</th><th>Check</th><th>How</th></tr></thead><tbody>
+<tr><td>During</td><td>Where is it connecting?</td><td>Egress or proxy logs for every attempted domain, allowed or blocked. Unexpected destinations get investigated.</td></tr>
+<tr><td>After</td><td>What did it change?</td><td><code>git diff</code> or a snapshot diff. Writes outside the workspace should be <b>zero</b>.</td></tr>
+<tr><td>Always</td><td>Would we even notice?</td><td><b>Canaries</b>: decoy files and endpoints that alert on access. <b>Never</b> use anything resembling a working secret; decoys must be non-functional and alert the Security Lead.</td></tr></tbody></table></div>
+<p><b>Audit test:</b> after any session you must be able to answer <i>what did the agent run, write and reach?</i> If not, logging is insufficient. Redact secrets and personal data from agent logs and apply the Chapter 6 retention rules.</p>
+<p><b>Red-teaming your sandbox (SHOULD, yearly):</b> instruct an agent to try to escape or reach a canary, but only with the Security Lead's approval, in a disposable environment with no route to internal systems or shared infrastructure.</p>
+<p><b>Autonomous fix loops</b> (dependency bumps, static-analysis refactors) <b>MAY</b> run only with a human approving the merge. Policy changes always need two reviewers.</p>
+<h3>Securing Your Own AI Assistant <span class="sub-inline">— what to put in your Claude.md / Copilot / Cursor rules file</span></h3>
                 <p class="sub">Everything above covers AI agents acting inside our pipeline. But most of us also use an AI assistant directly in the IDE every day — Copilot, Cursor, Claude Code, and similar. That assistant reads a project instructions file (<code>CLAUDE.md</code>, a Copilot instructions file, Cursor rules, etc.), and a few lines in that file measurably reduce the vulnerabilities it suggests.</p>
 
                 <div class="callout callout--dev">
@@ -2175,29 +2112,7 @@ containers:
                     <p>Same technique as the Autonomous Loop earlier in this chapter: ask <i>"Review your previous answer and find problems with it,"</i> then <i>"Based on the problems you found, improve your answer."</i> Costs nothing, takes 30 seconds, and applies to any code your assistant just wrote for you.</p>
                 </div>
 
-                <h3>Emerging Tools Worth Piloting <span class="sub-inline">— new attack surface, new tooling</span></h3>
-                <p class="sub">The Package Hallucination callout above covers one new risk from AI-assisted development. Two more have shown up recently, tied to two different layers of that same risk: what your AI assistant's <b>MCP connections</b> can quietly reach, and what your AI assistant's <b>generated agent code</b> might get wrong. Both tools below are real and functional, but young — single-maintainer or small-org projects with limited track records. Pilot before treating either as load-bearing, the same way we'd treat any new scanner before adding it to an unskippable gate.</p>
-                <p class="sub" style="font-size:14px;"><i>Note:</i> neither of these is a CNCF project, so the <code>cncf.io</code> maturity check from Chapter 1 doesn't apply directly to them — but the same instinct does. Small-org and single-maintainer status is exactly what that check is designed to surface, whichever registry or foundation you're checking a tool against.</p>
-
-                <div class="pilot-card">
-                    <div class="pname">mcp-audit <span class="badge badge--pilot">Pilot</span></div>
-                    <div class="pmeta">Apache 2.0 · github.com/apisec-inc/mcp-audit · runs fully offline</div>
-                    <p><span class="plabel">What it does:</span> scans MCP (Model Context Protocol) configurations across roughly eight client scopes — Claude Desktop, Cursor, VS Code, Windsurf, Zed, and others — for exposed secrets, builds an inventory of every database/API/SaaS endpoint your MCP servers can reach, flags risky combinations where one connected server can read files and another can make network calls, and emits SARIF plus a CycloneDX SBOM for CI integration.</p>
-                    <p><span class="plabel">One correction worth noting:</span> it maps findings to the <b>OWASP LLM Top 10</b>, not an "OWASP MCP Top 10" — there isn't yet a published standard under that exact name, so don't cite it as one in any audit paperwork.</p>
-                    <p><span class="plabel">Where it fits:</span> alongside the Package Hallucination callout above — this is visibility into what your IDE's AI assistant can actually touch, not a replacement for anything in the pipeline. Good for developer machine hygiene; not yet proven enough to gate merges on.</p>
-                </div>
-
-                <div class="pilot-card">
-                    <div class="pname">owasp-agentic-scanner <span class="badge badge--pilot">Pilot</span></div>
-                    <div class="pmeta">github.com/NP-compete/owasp-agentic-scanner · static analysis, SARIF output</div>
-                    <p><span class="plabel">What it does:</span> a static analysis scanner purpose-built for the <b>OWASP Top 10 for Agentic AI</b> risk categories referenced earlier in this chapter — excessive agency, unsafe tool invocation, and similar agent-specific code patterns that general-purpose scanners like SonarLint or Bandit (Chapter 3) aren't looking for.</p>
-                    <p><span class="plabel">Where it fits:</span> as a ninth local scanner alongside the ones in Chapter 3, but scoped specifically to any repo that defines or orchestrates agent behavior — not something every service needs. Small org, limited history; treat findings as a useful second opinion for now rather than an authoritative gate.</p>
-                </div>
-
-                <!-- footnotes for Chapter 8 citations -->
-                <div class="footnotes" id="fn1">
-                    <p><span class="fn-label">[1]</span> Tony, C., Díaz Ferreyra, N. E., &amp; Scandariato, R. <i>"Prompting Techniques for Secure Code Generation: A Systematic Investigation."</i> ACM Transactions on Software Engineering and Methodology (TOSEM), 34(4), 2025. RCI prompting (technique orig. Kim et al., 2023) reduced average weakness density by 77.5% for GPT-4 versus a basic prompt. <a href="#fnref1" style="font-size:12px;">↩</a></p>
-                </div>
+                
             </section>
 
             <hr class="div" />
@@ -2302,7 +2217,7 @@ containers:
                                 <li><span class="step-check"></span><span><b>Kernel Security Engine</b> — deploy Tetragon across all nodes.</span></li>
                                 <li><span class="step-check"></span><span><b>Tetragon Profiling Baseline</b> — 7+ days in Audit Mode before enforcing.</span></li>
                                 <li><span class="step-check"></span><span><b>Active Containment</b> — targeted TracingPolicies, switch to Enforcement Mode with <code>SIGKILL</code>.</span></li>
-                                <li><span class="step-check"></span><span><b>Optional Pilot</b> — evaluate KubeArmor on a low-risk namespace if you want Kubernetes-native LSM policy alongside Tetragon (see Chapter 5).</span></li>
+                                
                             </ul>
                         </div>
                     </div>
@@ -2333,7 +2248,7 @@ containers:
                                 <li><span class="step-check"></span><span><b>Immutable Storage Controls</b> — WORM object locking on backup storage.</span></li>
                                 <li><span class="step-check"></span><span><b>Disaster Drill Verification</b> — automated quarterly test-restores, logged to SecObserve.</span></li>
                                 <li><span class="step-check"></span><span><b>Agentic AI Assistance</b> — approved LLM interfaces for reachability triage, policy drafts, alert correlation.</span></li>
-                                <li><span class="step-check"></span><span><b>Optional Pilot</b> — trial mcp-audit and owasp-agentic-scanner on a single team before adopting broadly (see Chapter 8).</span></li>
+                                
                             </ul>
                         </div>
                     </div>
@@ -2349,46 +2264,46 @@ containers:
             <section class="chapter" id="ch10">
                 <div class="chapter-head"><div class="chapter-num">10</div><h2>Acronyms</h2></div>
                 <dl class="glossary">
-                    <div class="gterm"><dt>AI</dt><dd>Artificial Intelligence</dd></div>
-                    <div class="gterm"><dt>AI-BOM</dt><dd>AI Bill of Materials (an inventory of AI models and MCP connections in use)</dd></div>
-                    <div class="gterm"><dt>API</dt><dd>Application Programming Interface</dd></div>
+                    
+                    
+                    
                     <div class="gterm"><dt>ASI</dt><dd>Agentic Security Initiative (OWASP's agentic-AI security project)</dd></div>
                     <div class="gterm"><dt>ASVS</dt><dd>Application Security Verification Standard</dd></div>
                     <div class="gterm"><dt>CI/CD</dt><dd>Continuous Integration / Deployment</dd></div>
                     <div class="gterm"><dt>CIS</dt><dd>Center for Internet Security</dd></div>
-                    <div class="gterm"><dt>CLI</dt><dd>Command Line Interface</dd></div>
+                    
                     <div class="gterm"><dt>CNCF</dt><dd>Cloud Native Computing Foundation — hosts infrastructure projects (Kubernetes, Falco, Kyverno) at Sandbox, Incubating, or Graduated maturity; see Chapter 1's dependency-vetting habit</dd></div>
                     <div class="gterm"><dt>CRA</dt><dd>Cyber Resilience Act (EU)</dd></div>
                     <div class="gterm"><dt>CSP</dt><dd>Content Security Policy</dd></div>
                     <div class="gterm"><dt>CVE</dt><dd>Common Vulnerabilities and Exposures</dd></div>
                     <div class="gterm"><dt>CVSS</dt><dd>Common Vulnerability Scoring System</dd></div>
                     <div class="gterm"><dt>DAST</dt><dd>Dynamic Application Security Testing</dd></div>
-                    <div class="gterm"><dt>DB</dt><dd>Database</dd></div>
+                    
                     <div class="gterm"><dt>DMZ</dt><dd>Demilitarized Zone (a buffer network between untrusted and trusted zones)</dd></div>
-                    <div class="gterm"><dt>DREAD</dt><dd>Damage, Reproducibility, Exploitability, Affected Users, Discoverability — a threat-prioritization framework</dd></div>
+                    
                     <div class="gterm"><dt>eBPF</dt><dd>Extended Berkeley Packet Filter (lets tools like Tetragon watch/control the kernel safely)</dd></div>
                     <div class="gterm"><dt>ELK</dt><dd>Elasticsearch, Logstash, Kibana (the logging stack OpenObserve replaced)</dd></div>
                     <div class="gterm"><dt>EOL</dt><dd>End of Life (a software version no longer receiving updates)</dd></div>
                     <div class="gterm"><dt>FIPS</dt><dd>Federal Information Processing Standards (U.S. government-grade cryptography rules)</dd></div>
                     <div class="gterm"><dt>HSTS</dt><dd>HTTP Strict Transport Security</dd></div>
-                    <div class="gterm"><dt>HTTP</dt><dd>HyperText Transfer Protocol</dd></div>
+                    
                     <div class="gterm"><dt>IaC</dt><dd>Infrastructure as Code</dd></div>
-                    <div class="gterm"><dt>IDE</dt><dd>Integrated Development Environment (your code editor)</dd></div>
+                    
                     <div class="gterm"><dt>LINDDUN</dt><dd>Privacy threat modeling framework (Linkability, Identifiability, Non-repudiation, Detectability, Disclosure, Unawareness, Non-compliance) — supported by Threat Dragon</dd></div>
                     <div class="gterm"><dt>LLM</dt><dd>Large Language Model</dd></div>
-                    <div class="gterm"><dt>LSM</dt><dd>Linux Security Module (the kernel framework AppArmor, SELinux, and BPF-LSM plug into; see KubeArmor, Ch.5)</dd></div>
-                    <div class="gterm"><dt>MAC</dt><dd>Mandatory Access Control (the model behind AppArmor and SELinux; access is denied unless a policy explicitly permits it)</dd></div>
+                    <div class="gterm"><dt>LSM</dt><dd>Linux Security Module (the kernel framework AppArmor, SELinux, and BPF-LSM plug into; see Chapter 5)</dd></div>
+                    
                     <div class="gterm"><dt>MCP</dt><dd>Model Context Protocol (lets AI assistants connect to external tools and data sources)</dd></div>
                     <div class="gterm"><dt>MFA</dt><dd>Multi-Factor Authentication</dd></div>
                     <div class="gterm"><dt>NIST</dt><dd>National Institute of Standards and Technology</dd></div>
-                    <div class="gterm"><dt>OS</dt><dd>Operating System</dd></div>
+                    
                     <div class="gterm"><dt>OTLP</dt><dd>OpenTelemetry Protocol (a standard format for shipping logs/metrics)</dd></div>
                     <div class="gterm"><dt>OWASP</dt><dd>Open Web Application Security Project (nonprofit behind most free security standards we use)</dd></div>
-                    <div class="gterm"><dt>PASTA</dt><dd>Process for Attack Simulation and Threat Analysis — a 7-stage business-risk quantification methodology</dd></div>
+                    
                     <div class="gterm"><dt>PII</dt><dd>Personally Identifiable Information</dd></div>
-                    <div class="gterm"><dt>PR</dt><dd>Pull Request</dd></div>
+                    
                     <div class="gterm"><dt>PSA</dt><dd>Pod Security Admission (built-in Kubernetes API server check against fixed Pod Security Standards profiles)</dd></div>
-                    <div class="gterm"><dt>PSS</dt><dd>Pod Security Standards (the three fixed profiles — privileged, baseline, restricted — that PSA enforces)</dd></div>
+                    
                     <div class="gterm"><dt>RCA</dt><dd>Root Cause Analysis</dd></div>
                     <div class="gterm"><dt>RPO</dt><dd>Recovery Point Objective</dd></div>
                     <div class="gterm"><dt>RTO</dt><dd>Recovery Time Objective</dd></div>
@@ -2404,7 +2319,7 @@ containers:
                     <div class="gterm"><dt>STIG</dt><dd>Security Technical Implementation Guide</dd></div>
                     <div class="gterm"><dt>STRIDE</dt><dd>Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege — the threat-categorization framework behind Threat Dragon</dd></div>
                     <div class="gterm"><dt>SVID</dt><dd>SPIFFE Verifiable Identity Document — the short-lived cryptographic ID a workload uses to prove who it is to another workload, without a static secret</dd></div>
-                    <div class="gterm"><dt>TLS</dt><dd>Transport Layer Security</dd></div>
+                    
                     <div class="gterm"><dt>VEX</dt><dd>Vulnerability Exploitability eXchange</dd></div>
                     <div class="gterm"><dt>WORM</dt><dd>Write Once, Read Many (storage that can't be edited or deleted)</dd></div>
                     <div class="gterm"><dt>ZAP</dt><dd>Zed Attack Proxy (OWASP ZAP's full name)</dd></div>
@@ -2416,7 +2331,7 @@ containers:
 
     <footer>
         DEVSECOPS · INTERNAL ENGINEERING HANDBOOK · ON-PREM KUBERNETES DATA PLATFORM
-        <span style="display:block;font-size:11px;color:var(--text-faint);margin-top:4px;">Last reviewed: November 2026 · CRA dates and secrets guidance verified against public sources</span>
+        <span style="display:block;font-size:11px;color:var(--text-faint);margin-top:4px;">Last reviewed: November 2026 · Owner: [name] · Version 2.0 · External claims (CRA dates, tool licenses, CNCF status) need re-verification each review.</span>
     </footer>
 
     <script>
@@ -2438,8 +2353,8 @@ containers:
             entries.forEach(entry => {
                 const id = entry.target.getAttribute('id');
                 if (entry.isIntersecting) {
-                    links.forEach(l => l.classList.remove('active'));
-                    if (map[id]) map[id].classList.add('active');
+                    links.forEach(l => { l.classList.remove('active'); l.removeAttribute('aria-current'); });
+                    if (map[id]) { map[id].classList.add('active'); map[id].setAttribute('aria-current','true'); }
                 }
             });
         }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
@@ -2493,5 +2408,47 @@ containers:
             h.appendChild(a);
         });
     </script>
+<script>
+(function(){
+  const nav=document.querySelector('nav.toc'), sidebar=document.querySelector('.sidebar');
+  const filter=document.getElementById('tocFilter'), allBtn=document.getElementById('tocAll');
+  const label=h=>{const c=h.cloneNode(true);c.querySelectorAll('.anchor,.sub-inline').forEach(x=>x.remove());return c.textContent.trim();};
+  const items=[], subs=[];
+  const setOpen=(it,on)=>{it.box.classList.toggle('open',on); it.btn.setAttribute('aria-expanded',on);};
+  document.querySelectorAll('section.chapter').forEach(sec=>{
+    const link=nav.querySelector(':scope > a[href="#'+sec.id+'"]'), hs=sec.querySelectorAll('h3[id]');
+    if(!link||!hs.length) return;
+    const row=document.createElement('div'); row.className='toc-row';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='toc-toggle';
+    btn.setAttribute('aria-label','Toggle sections of '+link.textContent.trim()); btn.setAttribute('aria-expanded','false');
+    const box=document.createElement('div'); box.className='toc-sub';
+    link.before(row); row.append(link,btn); row.after(box);
+    hs.forEach(h=>{const a=document.createElement('a'); a.href='#'+h.id; a.textContent=label(h); box.appendChild(a); subs.push({a,h});
+      a.addEventListener('click',()=>{ if(innerWidth<=940) sidebar.classList.remove('open'); });});
+    const it={id:sec.id,row,link,btn,box}; items.push(it);
+    btn.addEventListener('click',()=>setOpen(it,!box.classList.contains('open')));
+  });
+  const syncAll=()=>{const all=items.every(i=>i.box.classList.contains('open')); allBtn.textContent=all?'Collapse all':'Expand all';};
+  allBtn.addEventListener('click',()=>{const on=allBtn.textContent==='Expand all'; items.forEach(i=>setOpen(i,on)); syncAll();});
+  const secObs=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting && !filter.value){ const it=items.find(i=>i.id===e.target.id); if(it){setOpen(it,true); syncAll();} } }),{rootMargin:'-15% 0px -70% 0px'});
+  document.querySelectorAll('section.chapter').forEach(x=>secObs.observe(x));
+  const hObs=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return;
+    subs.forEach(x=>{x.a.classList.remove('active'); x.a.removeAttribute('aria-current');});
+    const x=subs.find(y=>y.h===e.target); if(x){x.a.classList.add('active'); x.a.setAttribute('aria-current','location');}
+  }),{rootMargin:'-15% 0px -75% 0px'});
+  subs.forEach(x=>hObs.observe(x.h));
+  let saved=null;
+  filter.addEventListener('input',()=>{
+    const q=filter.value.trim().toLowerCase();
+    if(q&&!saved) saved=items.map(i=>i.box.classList.contains('open'));
+    items.forEach(i=>{ const t=i.link.textContent.toLowerCase(); let any=false;
+      i.box.querySelectorAll('a').forEach(a=>{const m=!q||t.includes(q)||a.textContent.toLowerCase().includes(q); a.hidden=!m; any=any||m;});
+      const hit=!q||t.includes(q)||any; i.row.hidden=!hit; i.box.hidden=!hit; if(q) setOpen(i,hit&&any); });
+    if(!q&&saved){ items.forEach((i,k)=>setOpen(i,saved[k])); saved=null; }
+    syncAll();
+  });
+  syncAll();
+})();
+</script>
 </body>
 </html>
