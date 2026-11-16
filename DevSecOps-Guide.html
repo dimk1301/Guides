@@ -324,6 +324,15 @@
             }
         }
 
+
+        /* ── pipeline rail → lifecycle table row landing ── */
+        tbody tr[id^="stage-"] { scroll-margin-top: 90px; }
+        tbody tr[id^="stage-"]:target td {
+            background: rgba(76, 126, 243, 0.16);
+            box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+            transition: background .3s ease;
+        }
+
         /* ── chapter styling ── */
         section.chapter {
             margin-bottom: 68px;
@@ -1141,22 +1150,22 @@
                 <p class="rail-label">The Pipeline — 12 Stages, Requirements to Runtime</p>
                 <div class="rail">
                     <div class="rail-row">
-                        <a class="rail-seg" style="background:var(--p1)" href="#ch2"><span class="num">01 · REQUIREMENTS</span><span class="lbl">OWASP ASVS</span></a>
-                        <a class="rail-seg" style="background:var(--p2)" href="#ch2"><span class="num">02 · DESIGN</span><span class="lbl">Threat Dragon</span></a>
-                        <a class="rail-seg" style="background:var(--p3);color:#0A0E17" href="#ch3"><span class="num" style="color:#0A0E1799">03 · CODE</span><span class="lbl" style="color:#0A0E17">SonarLint / Bearer</span></a>
-                        <a class="rail-seg" style="background:var(--p4);color:#0A0E17" href="#ch3"><span class="num" style="color:#0A0E1799">04 · PRE-COMMIT</span><span class="lbl" style="color:#0A0E17">Checkov + Gitleaks</span></a>
+                        <a class="rail-seg" style="background:var(--p1)" href="#stage-01"><span class="num">01 · REQUIREMENTS</span><span class="lbl">OWASP ASVS</span></a>
+                        <a class="rail-seg" style="background:var(--p2)" href="#stage-02"><span class="num">02 · DESIGN</span><span class="lbl">Threat Dragon</span></a>
+                        <a class="rail-seg" style="background:var(--p3);color:#0A0E17" href="#stage-03"><span class="num" style="color:#0A0E1799">03 · CODE</span><span class="lbl" style="color:#0A0E17">SonarLint / Bearer</span></a>
+                        <a class="rail-seg" style="background:var(--p4);color:#0A0E17" href="#stage-04"><span class="num" style="color:#0A0E1799">04 · PRE-COMMIT</span><span class="lbl" style="color:#0A0E17">Checkov + Gitleaks</span></a>
                     </div>
                     <div class="rail-row">
-                        <a class="rail-seg" style="background:var(--p5);color:#0A0E17" href="#ch2"><span class="num" style="color:#0A0E1799">05 · BUILD</span><span class="lbl" style="color:#0A0E17">dep-scan --deep</span></a>
-                        <a class="rail-seg" style="background:var(--p6);color:#0A0E17" href="#ch2"><span class="num" style="color:#0A0E1799">06 · VALIDATE</span><span class="lbl" style="color:#0A0E17">OWASP ZAP</span></a>
-                        <a class="rail-seg" style="background:var(--p7)" href="#ch6"><span class="num">07 · GOVERN</span><span class="lbl">SecObserve</span></a>
-                        <a class="rail-seg" style="background:var(--p8);color:#0A0E17" href="#ch4"><span class="num" style="color:#0A0E1799">08 · DEPLOY</span><span class="lbl" style="color:#0A0E17">Kyverno + Cosign</span></a>
+                        <a class="rail-seg" style="background:var(--p5);color:#0A0E17" href="#stage-05"><span class="num" style="color:#0A0E1799">05 · BUILD</span><span class="lbl" style="color:#0A0E17">dep-scan --deep</span></a>
+                        <a class="rail-seg" style="background:var(--p6);color:#0A0E17" href="#stage-06"><span class="num" style="color:#0A0E1799">06 · VALIDATE</span><span class="lbl" style="color:#0A0E17">OWASP ZAP</span></a>
+                        <a class="rail-seg" style="background:var(--p7)" href="#stage-07"><span class="num">07 · GOVERN</span><span class="lbl">SecObserve</span></a>
+                        <a class="rail-seg" style="background:var(--p8);color:#0A0E17" href="#stage-08"><span class="num" style="color:#0A0E1799">08 · DEPLOY</span><span class="lbl" style="color:#0A0E17">Kyverno + Cosign</span></a>
                     </div>
                     <div class="rail-row">
-                        <a class="rail-seg" style="background:var(--p9);color:#0A0E17" href="#ch5"><span class="num" style="color:#0A0E1799">09 · RUNTIME</span><span class="lbl" style="color:#0A0E17">Falco + Tetragon</span></a>
-                        <a class="rail-seg" style="background:var(--p10);color:#0A0E17" href="#ch5"><span class="num" style="color:#0A0E1799">10 · AUDIT</span><span class="lbl" style="color:#0A0E17">Kube-bench</span></a>
-                        <a class="rail-seg" style="background:var(--p12)" href="#ch5"><span class="num">11 · COMPLIANCE</span><span class="lbl">OpenSCAP + STIG Viewer</span></a>
-                        <a class="rail-seg" style="background:var(--p11);color:#0A0E17" href="#ch5"><span class="num" style="color:#0A0E1799">12 · STREAM HUB</span><span class="lbl" style="color:#0A0E17">OpenObserve</span></a>
+                        <a class="rail-seg" style="background:var(--p9);color:#0A0E17" href="#stage-09"><span class="num" style="color:#0A0E1799">09 · RUNTIME</span><span class="lbl" style="color:#0A0E17">Falco + Tetragon</span></a>
+                        <a class="rail-seg" style="background:var(--p10);color:#0A0E17" href="#stage-10"><span class="num" style="color:#0A0E1799">10 · AUDIT</span><span class="lbl" style="color:#0A0E17">Kube-bench</span></a>
+                        <a class="rail-seg" style="background:var(--p12)" href="#stage-11"><span class="num">11 · COMPLIANCE</span><span class="lbl">OpenSCAP + STIG Viewer</span></a>
+                        <a class="rail-seg" style="background:var(--p11);color:#0A0E17" href="#stage-12"><span class="num" style="color:#0A0E1799">12 · STREAM HUB</span><span class="lbl" style="color:#0A0E17">OpenObserve</span></a>
                     </div>
                 </div>
             </div>
@@ -1237,20 +1246,20 @@
                     <table>
                         <thead><tr><th>Phase</th><th>Tool</th><th>What it Does</th><th>Why it Matters</th></tr></thead>
                         <tbody>
-                            <tr><td>1. Requirements</td><td>OWASP ASVS</td><td>Creates security checklists.</td><td>Sets clear security goals before we even write code.</td></tr>
+                            <tr id="stage-01"><td>1. Requirements</td><td>OWASP ASVS</td><td>Creates security checklists.</td><td>Sets clear security goals before we even write code.</td></tr>
                             <!-- Design row: enhanced with STRIDE + LINDDUN note -->
-                            <tr><td>2. Design</td><td>Threat Dragon</td><td>Helps us map out potential threats using the <b>STRIDE</b> framework (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) to systematically check every trust boundary in your architecture. <b>Threat Dragon runs STRIDE automatically</b> — when you select a process or data store in your diagram, the "suggested threats" feature applies the STRIDE categories to that element. You don't need a separate STRIDE tool. <b>Switch to LINDDUN</b> mode if your feature handles personal data or GDPR-regulated processing.</td>
+                            <tr id="stage-02"><td>2. Design</td><td>Threat Dragon</td><td>Helps us map out potential threats using the <b>STRIDE</b> framework (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) to systematically check every trust boundary in your architecture. <b>Threat Dragon runs STRIDE automatically</b> — when you select a process or data store in your diagram, the "suggested threats" feature applies the STRIDE categories to that element. You don't need a separate STRIDE tool. <b>Switch to LINDDUN</b> mode if your feature handles personal data or GDPR-regulated processing.</td>
                             <td>Flushes out bad architectural ideas early.</td></tr>
-                            <tr><td>3. Code</td><td>SonarLint &amp; Bearer CLI</td><td>Scans your code right in your IDE.</td><td>Acts like a spellchecker for bugs and data leaks.</td></tr>
-                            <tr><td>4. Pre-Commit</td><td>Checkov + Gitleaks</td><td>Checks for bad infra configs and pasted passwords.</td><td>Stops silly mistakes before they reach the main codebase.</td></tr>
-                            <tr><td>5. Build</td><td>OWASP dep-scan <code>--deep</code> · Opengrep</td><td>dep-scan scans app libraries AND the container OS. Opengrep runs cross-function taint analysis (<code>--taint-intrafile</code>), tracing untrusted input (e.g. <code>req.body</code>) through multiple functions to the dangerous sink it ends up at — SQL injection, XSS, command injection.</td><td>One report of every ingredient and its known vulnerabilities, plus the class of bug that only shows up once you follow data across the whole app, not just one file.</td></tr>
-                            <tr><td>6. Validate</td><td>OWASP ZAP</td><td>Tests the running app in a live environment (DAST).</td><td>Catches things code-scanners miss, like broken login flows.</td></tr>
-                            <tr><td>7. Govern</td><td>SecObserve</td><td>Central dashboard for all static security alerts.</td><td>Keeps build-time and dependency bugs organized so they get fixed.</td></tr>
-                            <tr><td>8. Deploy</td><td>Kyverno <span style="font-size:11px;color:var(--text-faint);">(CNCF Graduated)</span> + Cosign</td><td>Checks K8s manifests, verifies image signatures.</td><td>Admission webhook: validates, mutates, or rejects manifests against custom policy before they're persisted to <code>etcd</code>.</td></tr>
-                            <tr><td>9. Runtime</td><td>Falco + Tetragon</td><td>Watches syscalls, enforces kernel boundaries.</td><td>Falco evaluates syscalls in userspace and raises alerts; Tetragon enforces inline via eBPF, terminating a process before a malicious action completes.</td></tr>
-                            <tr><td>10. Audit</td><td>Kube-bench</td><td>Checks K8s settings against CIS standards.</td><td>Confirms our core platform is locked down tight.</td></tr>
-                            <tr><td>11. Compliance</td><td>OpenSCAP + STIG Viewer</td><td>Audit-ready reporting.</td><td>Produces reports auditors already recognize.</td></tr>
-                            <tr><td>12. Stream Hub</td><td>OpenObserve</td><td>Consolidated, low-resource log/metric database.</td><td>Ingests FluentBit/OTel streams into cheap Parquet storage at 10x less RAM.</td></tr>
+                            <tr id="stage-03"><td>3. Code</td><td>SonarLint &amp; Bearer CLI</td><td>Scans your code right in your IDE.</td><td>Acts like a spellchecker for bugs and data leaks.</td></tr>
+                            <tr id="stage-04"><td>4. Pre-Commit</td><td>Checkov + Gitleaks</td><td>Checks for bad infra configs and pasted passwords.</td><td>Stops silly mistakes before they reach the main codebase.</td></tr>
+                            <tr id="stage-05"><td>5. Build</td><td>OWASP dep-scan <code>--deep</code> · Opengrep</td><td>dep-scan scans app libraries AND the container OS. Opengrep runs cross-function taint analysis (<code>--taint-intrafile</code>), tracing untrusted input (e.g. <code>req.body</code>) through multiple functions to the dangerous sink it ends up at — SQL injection, XSS, command injection.</td><td>One report of every ingredient and its known vulnerabilities, plus the class of bug that only shows up once you follow data across the whole app, not just one file.</td></tr>
+                            <tr id="stage-06"><td>6. Validate</td><td>OWASP ZAP</td><td>Tests the running app in a live environment (DAST).</td><td>Catches things code-scanners miss, like broken login flows.</td></tr>
+                            <tr id="stage-07"><td>7. Govern</td><td>SecObserve</td><td>Central dashboard for all static security alerts.</td><td>Keeps build-time and dependency bugs organized so they get fixed.</td></tr>
+                            <tr id="stage-08"><td>8. Deploy</td><td>Kyverno <span style="font-size:11px;color:var(--text-faint);">(CNCF Graduated)</span> + Cosign</td><td>Checks K8s manifests, verifies image signatures.</td><td>Admission webhook: validates, mutates, or rejects manifests against custom policy before they're persisted to <code>etcd</code>.</td></tr>
+                            <tr id="stage-09"><td>9. Runtime</td><td>Falco + Tetragon</td><td>Watches syscalls, enforces kernel boundaries.</td><td>Falco evaluates syscalls in userspace and raises alerts; Tetragon enforces inline via eBPF, terminating a process before a malicious action completes.</td></tr>
+                            <tr id="stage-10"><td>10. Audit</td><td>Kube-bench</td><td>Checks K8s settings against CIS standards.</td><td>Confirms our core platform is locked down tight.</td></tr>
+                            <tr id="stage-11"><td>11. Compliance</td><td>OpenSCAP + STIG Viewer</td><td>Audit-ready reporting.</td><td>Produces reports auditors already recognize.</td></tr>
+                            <tr id="stage-12"><td>12. Stream Hub</td><td>OpenObserve</td><td>Consolidated, low-resource log/metric database.</td><td>Ingests FluentBit/OTel streams into cheap Parquet storage at 10x less RAM.</td></tr>
                         </tbody>
                     </table>
                 </div>
